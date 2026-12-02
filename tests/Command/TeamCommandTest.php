@@ -43,6 +43,18 @@ final class TeamCommandTest extends ConsoleTestCase
         self::assertTeamAtRank($event, rank: 10, name: 'JG', bladers: ['Kane', 'Steve']);
     }
 
+    public function testClaimingAnUnrankedTeamScoresNothing(): void
+    {
+        $event = TournamentFactory::createOne(['title' => self::EVENT, 'season' => null]);
+        $this->unclaimed($event, 'JG', rank: 1);
+        PlayerFactory::createOne(['name' => 'Kane']);
+
+        self::assertCommandExited($this->claim([self::EVENT, 'JG', 'Kane']), Command::SUCCESS);
+        self::assertTeamAtRank($event, rank: 1, name: 'JG', bladers: ['Kane']);
+        TournamentResultFactory::assert()->empty();
+        self::assertLedgerRecordsTeamClaim(self::EVENT, 'JG', ['Kane']);
+    }
+
     /**
      * The claim is what turns a kept placing into points, weeks after the
      * event was imported.

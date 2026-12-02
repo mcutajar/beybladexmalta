@@ -201,12 +201,6 @@ final class ImportTournamentCommand extends Command
             return Command::INVALID;
         }
 
-        if ($unranked && $teamEvent) {
-            $io->error('A 2v2 event is imported from a hand-typed roster and scores on its finishing order, so --team and --unranked cannot be used together.');
-
-            return Command::INVALID;
-        }
-
         $season = null;
 
         if (!$unranked) {
@@ -230,10 +224,6 @@ final class ImportTournamentCommand extends Command
             ? ($snapshotPath ?? $this->snapshotFiles->pathFor($snapshot->slug))
             : null;
 
-        /*
-         * `$season` is non-null on the team branch: `--team` with `--unranked`
-         * was refused above, and the other path found the season or failed.
-         */
         return $teamEvent
             ? $this->importTeamEvent(
                 title: $title,
@@ -327,7 +317,7 @@ final class ImportTournamentCommand extends Command
     private function importTeamEvent(
         string $title,
         string $date,
-        Season $season,
+        ?Season $season,
         array $teams,
         string $filePath,
         ?string $challongeUrl,
@@ -340,7 +330,7 @@ final class ImportTournamentCommand extends Command
                 ? $this->replayImportService->importTeamEvent(
                     title: $title,
                     heldOn: $date,
-                    seasonSlug: $season->getSlug(),
+                    seasonSlug: $season?->getSlug(),
                     teams: $teams,
                     sourceFilePath: $filePath,
                     snapshot: $snapshot,
@@ -350,7 +340,7 @@ final class ImportTournamentCommand extends Command
                 : $this->importService->importTeamEvent(
                     title: $title,
                     heldOn: $date,
-                    seasonSlug: $season->getSlug(),
+                    seasonSlug: $season?->getSlug(),
                     teams: $teams,
                     challongeUrl: $challongeUrl,
                     sourceFilePath: $filePath,
@@ -388,13 +378,15 @@ final class ImportTournamentCommand extends Command
             ));
         }
 
-        return $this->translate($outcome->result, $io, $season, sprintf(
-            'Successfully imported "%s" into %s as a team event. Logged %d player placements across %d teams.',
-            $title,
-            $season->getName(),
-            $outcome->placements,
-            $outcome->teams,
-        ));
+        return $this->translate($outcome->result, $io, $season, null === $season
+            ? sprintf('Successfully imported "%s" as an unranked team event. Archived %d teams and scored nothing.', $title, $outcome->teams)
+            : sprintf(
+                'Successfully imported "%s" into %s as a team event. Logged %d player placements across %d teams.',
+                $title,
+                $season->getName(),
+                $outcome->placements,
+                $outcome->teams,
+            ));
     }
 
     /**
