@@ -181,6 +181,11 @@ service that owns the domain rules.
     expanded into one `TournamentResult` per blader in it, and no match, game or
     knockout bonus at all. An entrant with no members is stored and scores
     nothing. `bye` is dropped and nothing below it renumbers.
+  - `--team --unranked` retains the roster and ranks without a season or any
+    `TournamentResult` rows. A trailing colon (`team:`) explicitly leaves an
+    entrant unclaimed. Later claims attach members but still score nothing.
+    The raw snapshot preserves aggregate team matches; those are never turned
+    into blader-level matches, even if Challonge labels the bracket as solo.
   - A blader named in two entrants keeps both places and is scored once, at the
     better rank. Members are resolved through one case-folded index, matching
     `PlayerRepository::findByName()`, so two spellings of the same person are

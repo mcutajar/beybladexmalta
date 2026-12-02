@@ -126,14 +126,37 @@ final class UnrankedImportCommandTest extends ConsoleTestCase
         self::assertLedgerIsEmpty();
     }
 
-    public function testATeamEventCannotBeUnranked(): void
+    public function testAnUnrankedTeamEventKeepsUnclaimedTeamsWithoutInventingPlayers(): void
     {
-        $this->writePlacementFile(['irmied u gebel: Butcher + Obelix']);
+        $this->writePlacementFile(['Perfectly Balanced:', 'RED BULLS:']);
 
         $tester = $this->execute(['--unranked' => true, '--team' => true]);
 
-        self::assertCommandExited($tester, Command::INVALID);
-        self::assertNoEventWasImported();
+        self::assertCommandExited($tester, Command::SUCCESS);
+        $event = self::findTournament(self::TITLE);
+        self::assertFalse($event->isRanked());
+        self::assertTeamAtRank($event, rank: 1, name: 'Perfectly Balanced');
+        self::assertTeamAtRank($event, rank: 2, name: 'RED BULLS');
+        PlayerFactory::assert()->empty();
+        TournamentResultFactory::assert()->empty();
+        self::assertLedgerRecordsImport(
+            title: self::TITLE,
+            heldOn: self::DATE,
+            sourcePath: $this->placementFilePath,
+            seasonSlug: null,
+            teamEvent: true,
+        );
+    }
+
+    public function testKnownMembersOfAnUnrankedTeamScoreNothing(): void
+    {
+        PlayerFactory::createOne(['name' => 'Butcher']);
+        PlayerFactory::createOne(['name' => 'Obelix']);
+        $this->writePlacementFile(['irmied u gebel: Butcher + Obelix']);
+
+        self::assertCommandExited($this->execute(['--unranked' => true, '--team' => true]), Command::SUCCESS);
+        self::assertTeamAtRank(self::findTournament(self::TITLE), rank: 1, name: 'irmied u gebel', bladers: ['Butcher', 'Obelix']);
+        TournamentResultFactory::assert()->empty();
     }
 
     /**

@@ -164,7 +164,9 @@ class TournamentTeamService
 
         foreach ($joining as $blader) {
             $team->addMember($blader);
-            $this->results->save($this->placementFor($event, $team, $blader));
+            if ($event->isRanked()) {
+                $this->results->save($this->placementFor($event, $team, $blader));
+            }
         }
 
         $this->teams->save($team);
