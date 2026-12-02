@@ -222,13 +222,11 @@ class TournamentImportService
     public function importTeamEvent(
         string $title,
         string $heldOn,
-        string $seasonSlug,
+        ?string $seasonSlug,
         array $teams,
         ?string $challongeUrl = null,
         ?string $sourceFilePath = null,
     ): TeamImportOutcome {
-        // A 2v2 event is ranked-only: its rosters are typed by hand and the
-        // finishing order is the only thing the league can use from it.
         $prepared = $this->prepareTeamEvent($title, $heldOn, $seasonSlug, $teams, $challongeUrl);
 
         if (!$prepared instanceof PreparedTeamImport) {
@@ -236,7 +234,7 @@ class TournamentImportService
         }
 
         $title = trim($title);
-        $seasonSlug = trim($seasonSlug);
+        $seasonSlug = $this->scope($seasonSlug);
 
         $this->flusher->flushThen(
             fn () => $this->writeTeamRecoveryArtifacts(
@@ -260,12 +258,12 @@ class TournamentImportService
     public function prepareTeamEvent(
         string $title,
         string $heldOn,
-        string $seasonSlug,
+        ?string $seasonSlug,
         array $teams,
         ?string $challongeUrl = null,
     ): PreparedTeamImport|TournamentImportResult {
         $title = trim($title);
-        $seasonSlug = trim($seasonSlug);
+        $seasonSlug = $this->scope($seasonSlug);
 
         $entrants = $this->entrants($teams);
 
@@ -331,8 +329,10 @@ class TournamentImportService
             }
         }
 
-        foreach ($scoring as $scored) {
-            $this->results->save($this->scoreFor($opened, $scored['blader'], $scored['rank']));
+        if ($opened->isRanked()) {
+            foreach ($scoring as $scored) {
+                $this->results->save($this->scoreFor($opened, $scored['blader'], $scored['rank']));
+            }
         }
 
         return new PreparedTeamImport(
@@ -458,7 +458,7 @@ class TournamentImportService
     private function writeTeamRecoveryArtifacts(
         string $title,
         \DateTimeImmutable $heldOn,
-        string $seasonSlug,
+        ?string $seasonSlug,
         array $teams,
         ?string $challongeUrl,
         ?string $sourceFilePath,

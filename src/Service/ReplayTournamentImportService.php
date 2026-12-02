@@ -76,7 +76,7 @@ final class ReplayTournamentImportService
     public function importTeamEvent(
         string $title,
         string $heldOn,
-        string $seasonSlug,
+        ?string $seasonSlug,
         array $teams,
         string $sourceFilePath,
         ChallongeSnapshot $snapshot,
