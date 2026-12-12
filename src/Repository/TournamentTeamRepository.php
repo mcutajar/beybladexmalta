@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Player;
 use App\Entity\Tournament;
 use App\Entity\TournamentTeam;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -82,5 +83,27 @@ class TournamentTeamRepository extends ServiceEntityRepository
             'tournament' => $tournament,
             'normalised' => $normalised,
         ]);
+    }
+
+    /**
+     * Whether the blader is already on another entrant's roster in this event.
+     *
+     * Read from the rosters rather than from `TournamentResult`, because an
+     * unranked event keeps its rosters and writes no result rows at all.
+     */
+    public function isMemberOfAnotherTeam(Tournament $tournament, Player $blader, TournamentTeam $except): bool
+    {
+        return null !== $this->createQueryBuilder('t')
+            ->select('t.id')
+            ->join('t.members', 'm')
+            ->where('t.tournament = :tournament')
+            ->andWhere('m.player = :blader')
+            ->andWhere('t <> :except')
+            ->setParameter('tournament', $tournament)
+            ->setParameter('blader', $blader)
+            ->setParameter('except', $except)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

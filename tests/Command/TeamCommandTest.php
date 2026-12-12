@@ -234,6 +234,27 @@ final class TeamCommandTest extends ConsoleTestCase
         self::assertLedgerIsEmpty();
     }
 
+    /**
+     * An unranked event writes no result rows, so the roster is the only
+     * thing that says somebody already played for another entrant.
+     */
+    public function testABladerCannotJoinTwoTeamsOfAnUnrankedEvent(): void
+    {
+        $event = TournamentFactory::createOne(['title' => self::EVENT, 'season' => null]);
+        $this->unclaimed($event, 'MARKERS', rank: 2);
+        $this->unclaimed($event, 'JAPE AND WIFE', rank: 7);
+        PlayerFactory::createOne(['name' => 'Jape']);
+
+        self::assertCommandExited($this->claim([self::EVENT, 'MARKERS', 'Jape']), Command::SUCCESS);
+
+        $tester = $this->claim([self::EVENT, 'JAPE AND WIFE', 'Jape']);
+
+        self::assertCommandExited($tester, Command::FAILURE);
+        self::assertCommandSaid($tester, 'Jape already finished at "11 July Gamebreaker 2v2" for another team.');
+        self::assertTeamIsUnclaimed($event, 'JAPE AND WIFE');
+        TournamentResultFactory::assert()->empty();
+    }
+
     public function testItRefusesAnEventItCannotName(): void
     {
         $tester = $this->claim(['No Such Cup', 'JG', 'Kane']);
