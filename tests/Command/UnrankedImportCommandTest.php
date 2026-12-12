@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
+use App\Repository\TournamentStageRepository;
 use App\Tests\Factory\PlayerFactory;
 use App\Tests\Factory\TournamentFactory;
 use App\Tests\Factory\TournamentResultFactory;
@@ -108,6 +109,42 @@ final class UnrankedImportCommandTest extends ConsoleTestCase
         self::assertCommandSaid($tester, 'cannot be used together');
         self::assertNoEventWasImported();
         self::assertLedgerIsEmpty();
+    }
+
+    /**
+     * The exact shape of the line `repeat.sh` replays for the Playcon 2v2:
+     * `--unranked --team` with the tracked snapshot. The replay keeps the
+     * rosters, scores nothing, and archives no blader-level match from a
+     * bracket whose entrants are teams.
+     */
+    public function testAnUnrankedTeamEventReplaysFromItsSnapshot(): void
+    {
+        $snapshotPath = self::projectDir().'/var/data/challonge/prhxeeix.json';
+        $this->writePlacementFile(['Perfectly Balanced:', 'RED BULLS:']);
+
+        $tester = $this->execute([
+            '--unranked' => true,
+            '--team' => true,
+            '--challonge' => 'https://challonge.com/prhxeeix',
+            '--snapshot' => $snapshotPath,
+        ]);
+
+        self::assertCommandExited($tester, Command::SUCCESS);
+        $event = self::findTournament(self::TITLE);
+        self::assertFalse($event->isRanked());
+        self::assertTeamAtRank($event, rank: 1, name: 'Perfectly Balanced');
+        self::assertTeamAtRank($event, rank: 2, name: 'RED BULLS');
+        TournamentResultFactory::assert()->empty();
+        self::assertSame(0, $this->service(TournamentStageRepository::class)->count([]));
+        self::assertLedgerRecordsImport(
+            title: self::TITLE,
+            heldOn: self::DATE,
+            sourcePath: $this->placementFilePath,
+            seasonSlug: null,
+            challongeUrl: 'https://challonge.com/prhxeeix',
+            teamEvent: true,
+            snapshotPath: $snapshotPath,
+        );
     }
 
     /**
