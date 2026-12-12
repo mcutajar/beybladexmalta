@@ -13,6 +13,7 @@ use App\Entity\TournamentStage;
 use App\Tests\Factory\PlayerFactory;
 use App\Tests\Factory\TournamentFactory;
 use App\Tests\Factory\TournamentResultFactory;
+use App\Tests\Factory\TournamentTeamFactory;
 use App\Tests\Story\SeasonStory;
 use App\Tests\Support\PageTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -127,6 +128,23 @@ final class UnrankedTournamentPageTest extends PageTestCase
             ['unranked-notice', 'swiss-standings', 'swiss-rounds'],
             $sections,
         );
+    }
+
+    /**
+     * An unranked 2v2 keeps its teams and no blader-level matches, so the
+     * notice must not promise records the page then says it cannot hold.
+     */
+    public function testAnUnrankedTeamEventDoesNotClaimItsMatchesCount(): void
+    {
+        $event = TournamentFactory::createOne(['season' => null, 'title' => 'Playcon 2v2']);
+        TournamentTeamFactory::createOne(['tournament' => $event, 'name' => 'RED BULLS', 'rank' => 1]);
+
+        $notice = $this->render($event)->filter('[data-page-section="unranked-notice"]');
+
+        self::assertCount(1, $notice);
+        self::assertStringContainsString('awards no league points', $notice->text());
+        self::assertStringNotContainsString('archived in full', $notice->text());
+        self::assertStringNotContainsString('count towards every blader', $notice->text());
     }
 
     /**
