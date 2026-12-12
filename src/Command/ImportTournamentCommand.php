@@ -99,7 +99,7 @@ final class ImportTournamentCommand extends Command
                 'team',
                 't',
                 InputOption::VALUE_NONE,
-                'A 2v2 event: the file is a roster, one team per line, and each team is scored for everybody in it',
+                'A 2v2 event: the file is a roster, one team per line; in a season, each team is scored for everybody in it',
             )
             ->setHelp(<<<'HELP'
                 The file is an ordered list of bladers, best finish first, one per
@@ -123,6 +123,10 @@ final class ImportTournamentCommand extends Command
                 A team event is declared here, never detected: nothing in a bracket
                 says which events are 2v2, and the rosters have to be supplied by
                 hand whatever happens.
+
+                With <info>--unranked</info> as well, a team event keeps its rosters and
+                ranks and scores nothing, then or when a team is claimed later.
+                Its bracket's matches are team aggregates, so none is archived.
 
                 <info>--season</info> and <info>--unranked</info> are mutually exclusive, and one of them
                 is <info>required</info>. An unranked event — an exhibition, an international —
