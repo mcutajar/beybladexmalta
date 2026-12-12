@@ -147,7 +147,15 @@ class TournamentTeamService
                 continue;
             }
 
-            if ($this->results->existsFor($event, $blader)) {
+            /*
+             * The roster, not only the result row: an unranked event writes no
+             * `TournamentResult`, so the row alone would let one blader be
+             * claimed into every team of it.
+             */
+            if (
+                $this->results->existsFor($event, $blader)
+                || $this->teams->isMemberOfAnotherTeam($event, $blader, $team)
+            ) {
                 return ClaimTeamOutcome::refused(
                     ClaimTeamResult::BladerAlreadyPlaced,
                     $team,

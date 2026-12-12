@@ -38,7 +38,8 @@ enum ClaimTeamResult
 
     /**
      * The blader already has a placement in this event, under another team.
-     * Awarding a second one would score them twice for one evening.
+     * Awarding a second one would score them twice for one evening — and in
+     * an unranked event, which scores nothing, would still list them twice.
      */
     case BladerAlreadyPlaced;
 }
