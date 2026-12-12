@@ -66,9 +66,15 @@
 
     {% if not tournament.ranked %}
         <twig:Alert tone="neutral" class="mb-6" data-page-section="unranked-notice">
-            This event is archived in full and awards no league points. Its matches count
-            towards every blader's record and towards the league records board; its finishing
-            order scores nothing, and no result row exists for it.
+            {% if tournament.teamEvent %}
+                This 2v2 event awards no league points. Its teams and their finishing order are
+                kept below, but a team match records only the aggregate of its matchups, so
+                nothing here counts towards a blader's record or the league records board.
+            {% else %}
+                This event is archived in full and awards no league points. Its matches count
+                towards every blader's record and towards the league records board; its finishing
+                order scores nothing, and no result row exists for it.
+            {% endif %}
         </twig:Alert>
     {% endif %}
 
