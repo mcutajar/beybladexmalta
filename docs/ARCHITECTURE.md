@@ -97,21 +97,25 @@ This Symfony 8.1 application provides a public leaderboard and authenticated adm
   - Writes its replay command inside the flush transaction, like the other two flows.
 
 - `src/Command/FetchChallongeCommand.php`
-  - Captures a Challonge bracket as `var/data/challonge/<slug>.json`.
+  - `app:fetch-challonge <url> --bracket=FILE --group-stage=FILE` — turns a
+    browser capture of a bracket into `var/data/challonge/<slug>.json`.
+  - Since December 2026 a server cannot read a Challonge bracket at all (see
+    `ChallongeCaptureReader` below), so the two documents are saved from a browser
+    and handed to it. Asked without one, it names the address to save it from.
   - Accepts every URL shape Challonge hands out, including the subdomain and
     invite-link forms.
   - Writes **no** ledger line: a replay must never depend on Challonge still
     serving the bracket. The snapshot is what later steps will point at.
 
 - `src/Command/ChallongeSmokeCommand.php`
-  - `app:challonge-smoke [url] [--file=PATH]` — the smoke check on its own,
-    against a live bracket or a page already on disk. Writes nothing either way.
-  - Named no URL it reads one known finished bracket, which is what the
-    `Challonge smoke check` workflow runs on a Wednesday-morning cron. A failure
-    there raises an issue, so a change to `/module` surfaces days before an event
-    rather than during one.
+  - `app:challonge-smoke <url> --bracket=FILE --group-stage=FILE` — the smoke
+    check on its own, against a capture on disk. Writes nothing either way.
+  - It used to run against Challonge on a Wednesday-morning cron. That stopped
+    with #137: there is nothing a server can watch any more, so a change in shape
+    now surfaces the first time a capture is read — still before anything is
+    written.
   - Prints the whole checklist, passes included: the expectations either side of
-    a failure are what say how much of the page is still the page we knew.
+    a failure are what say how much of the capture is still the shape we knew.
 
 - `src/Command/ArchiveChallongeCommand.php`
   - `app:archive-challonge <slug|url>` — writes a captured bracket's stages,
@@ -126,13 +130,17 @@ This Symfony 8.1 application provides a public leaderboard and authenticated adm
     two of them are team events.
 
 - `src/Command/VerifyChallongeCommand.php`
-  - `app:verify-challonge <slug|url>` — re-fetches a bracket and says what it has
-    changed since it was captured, field by field, everything but `fetched_at`.
-  - Fetches from the URL the snapshot recorded, so a capture made through an
-    invite link or a subdomain is re-read the same way it was read the first time.
+  - `app:verify-challonge <slug|url> --bracket=FILE --group-stage=FILE` — reads a
+    fresh browser capture of a bracket and says what it has changed since the
+    snapshot was made, field by field, everything but `fetched_at`.
+  - The capture is read as being of the bracket the snapshot recorded, so a
+    subdomain's bracket is captured from that subdomain.
+  - A snapshot from the old `/module` page is compared on everything but its
+    standings and source URL, which that page stated in other words; the command
+    says so when it happens.
   - Writes nothing — no snapshot, no rows, no ledger line — and exits non-zero
-    when the bracket has changed, so a cron can shout. Refreshing the record is
-    still `app:fetch-challonge`, deliberately.
+    when the bracket has changed. Refreshing the record is still
+    `app:fetch-challonge`, deliberately.
 
 - `src/Command/AliasCommand.php`
   - `app:alias add|list|remove` — the stored table that says which Challonge
@@ -229,37 +237,45 @@ service that owns the domain rules.
   - `writeTeams()` does the same for a roster, in the shape `TeamListParser`
     reads back.
 
-- `App\Service\ChallongeFetcher`
-  - The only class in the app that touches the network. GETs the bracket's module
-    page and returns an `App\Dto\ChallongeSnapshot`.
-  - Runs the smoke check on the response before anything is parsed or written, so
-    every path that ever reads a bracket is gated by it — the fetch command today,
-    the import screen when it arrives.
-  - Fails with what it expected and what came back, so a bot check or a moved
-    endpoint reads as such rather than as a parse error.
+- `App\Service\ChallongeCaptureReader`
+  - Turns a browser capture of a bracket into an `App\Dto\ChallongeSnapshot`.
+    Nothing in the app touches the network any more.
+  - A capture is the two documents Challonge's bracket page loads for itself:
+    `/api/iris/tournament/bracket.json` and `group_stage.json`, both
+    `?url=<slug>&embed=1` on the bracket's own host. Since Challonge moved to
+    Next.js in December 2026 (#137) those are the only place a bracket's matches
+    and standings exist, and they answer anything that is not a browser with
+    Cloudflare's bot check. Nothing here gets around that: a browser opens the
+    bracket the ordinary way, and the documents are saved from it.
+  - Runs the smoke check before anything is parsed or written, so every path that
+    reads a bracket — the fetch, verify and smoke commands, and the import screen —
+    is gated by it. Refuses a pair whose group stage belongs to another tournament.
+  - Fails with what it expected and what came back, so Cloudflare's page pasted
+    where the JSON belongs reads as such rather than as a parse error.
 
 - `App\Service\ChallongeSmokeCheck`
-  - Asks a module page whether it is still the page this app reads: an HTML
-    response, a tournament store that decodes, a tournament with a format, rounds,
-    matches carrying `player1`/`player2`/`scores`/`winner_id`, and a standings
-    table wherever the bracket's own shape puts it.
+  - Asks a capture whether it is still the shape this app reads: two documents
+    that decode, a tournament with a format, rounds, matches carrying an id,
+    `scores` and `winner_id` and naming players the stage lists, and standings
+    rows for the stage that orders the event.
   - Reports every expectation as an `App\Dto\ChallongeSmokeReport` rather than
     throwing at the first one, because a checklist is what makes a Challonge change
-    diagnosable. Only the page and the store are prerequisites; everything after
-    them is looked for independently.
+    diagnosable. Only the two documents are prerequisites; everything after them
+    is looked for independently.
   - Checks the stage that orders the event, not the cut. A cut nobody has played
-    yet is a bracket mid-event, not a route that has changed.
+    yet is a bracket mid-event, not a shape that has changed.
 
-- `App\Service\ChallongeModuleParser`
-  - Brace-matches the `_initialStoreState['TournamentStore']` object out of the
-    page's JavaScript, ignoring braces and escaped quotes inside strings, and lifts
-    the `#scorecard` standings table out of the page body.
-
-- `App\Service\ChallongeStandingsParser`
-  - Turns a rendered standings table into rows. Rank, participant, linked Challonge
-    account and match history are read by name; every other column is kept verbatim
-    under its own header label, because the set of them changes with the format and
-    the `Byes` column exists only in the brackets that had byes.
+- `App\Service\ChallongeStandingsReader`
+  - Turns a stage's standings JSON into rows. Rank, the entrant's
+    `participant_id`, name, linked account and match history are the spine; every
+    statistic is kept verbatim under the key Challonge sent it with (`wins`,
+    `byes`, `custom`, `median buchholz`, …), because the set of them changes with
+    the format and the organiser's settings.
+  - Snapshots made before #137 came from the old `/module` page and keep that
+    table's header labels instead (`Match W-L-T (wins +1.0, ties +0.5)`, `Score`,
+    `Buchholz`). They are never rewritten; `ChallongeRecordReader` reads both
+    vocabularies, and `ChallongeStandingsResolver` joins a row by its
+    `participant_id` where it has one and by match ids or name where it does not.
 
 - `App\Service\ChallongeStoreNormaliser`
   - Flattens Challonge's three bracket shapes into one list of stages, and drops
@@ -386,11 +402,10 @@ service that owns the domain rules.
     the same answer.
 
 - `App\Service\BracketDraftStore`
-  - Holds the fetched bracket in the session between the preview and the
+  - Holds the captured bracket in the session between the preview and the
     confirm. `var/data/challonge/` is the record, so a bracket nobody has
-    approved does not go there — and re-fetching on confirm would mean
-    approving one bracket and importing whatever was being served a minute
-    later.
+    approved does not go there — and reading it again on confirm would mean
+    approving one bracket and importing whatever was pasted a minute later.
 
 - `App\Service\ChallongeEventFinder`
   - Which event, if any, came from a given bracket. Asked three times — by the
@@ -398,9 +413,13 @@ service that owns the domain rules.
     that has to find the tournament it just created — so it lives in one place.
 
 - `App\Service\ChallongeSnapshotDiffer`
-  - Compares a captured bracket against a freshly fetched one, everything except
-    `fetched_at` — which is the field a fetch rewrites, and the reason
+  - Compares a captured bracket against a fresh capture, everything except
+    `fetched_at` — which is the field a capture rewrites, and the reason
     "re-fetch it and read the git diff" does not answer the question.
+  - Across the two routes — a stored `/module` snapshot against a browser
+    capture — it leaves the standings and the source URL out, since those state
+    the same facts in different words, and still compares every round, entrant
+    and match.
   - A subtree that exists on one side only is reported where it appears rather
     than descended into, so a stage the bracket has gained is one line.
 

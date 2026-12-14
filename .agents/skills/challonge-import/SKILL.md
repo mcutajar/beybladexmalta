@@ -1,6 +1,6 @@
 ---
 name: challonge-import
-description: Rules for reading, snapshotting, importing and archiving Challonge brackets, and for resolving Challonge display names onto bladers. Use when touching ChallongeFetcher, ChallongeUrl, the archive services, AliasResolver/AliasService/AliasNormaliser, TournamentStage/Participant/Match/MatchGame, TournamentTeam, /admin/import and its bracket preview, or any app:*-challonge, app:import-tournament, app:team, app:bootstrap-aliases or app:create-blader command.
+description: Rules for reading, snapshotting, importing and archiving Challonge brackets, and for resolving Challonge display names onto bladers. Use when touching ChallongeCaptureReader, ChallongeSmokeCheck, ChallongeUrl, the archive services, AliasResolver/AliasService/AliasNormaliser, TournamentStage/Participant/Match/MatchGame, TournamentTeam, /admin/import and its bracket preview, or any app:*-challonge, app:import-tournament, app:team, app:bootstrap-aliases or app:create-blader command.
 ---
 
 # Importing a Challonge bracket
@@ -10,17 +10,46 @@ has the fuller picture of the services involved.
 
 ## Reading a bracket
 
-Challonge's human-facing pages return **403** to anything that is not a browser,
-and so does `/<slug>/standings`. Only `challonge.com/<slug>/module` answers a
-plain client, and it carries the whole tournament in a
-`_initialStoreState['TournamentStore']` assignment. Send a User-Agent that names
-the site — an anonymous client is bounced — and keep `show_standings=1` on the
-URL, because without it a Swiss bracket renders no standings table at all and
-nothing fails until something tries to read one.
+**A server cannot read a Challonge bracket.** Since Challonge rebuilt its pages
+on Next.js in December 2026 (#137), a bracket's matches and standings exist only
+in two documents the bracket page loads for itself:
 
-`challonge.com/<slug>` *does* resolve a bracket that lives on a subdomain, by
-301, but the redirect drops the query string. `ChallongeUrl` therefore keeps the
-subdomain rather than letting the client follow the hop.
+- `https://<host>/api/iris/tournament/bracket.json?url=<slug>&embed=1`
+- `https://<host>/api/iris/tournament/group_stage.json?url=<slug>&embed=1`
+
+Both answer anything that is not a browser with Cloudflare's "Just a moment…"
+page, and so do the bracket page, `/standings` and `/module`. **Nothing here may
+get around that** — no spoofed headers, no solver, no headless browser posing as
+a person. A browser opens the bracket the ordinary way, then opens each document
+in the same browser, and what it shows is saved. That pair is a **capture**, and
+it is the only way a bracket reaches the app: `--bracket`/`--group-stage` on the
+commands, two paste boxes on `/admin/import`. `ChallongeUrl::bracketJsonUrl()`
+and `::groupStageJsonUrl()` build the addresses.
+
+**Both documents, every time.** `group_stage.json` is `{"groups":[]}` for a
+bracket with no group stage. Leave it out of a Swiss-with-cut capture and what
+is left is a perfectly well-formed bracket of four or eight, ranked by the cut.
+`ChallongeCaptureReader` also refuses a pair whose group-stage matches name a
+different `tournament_id` from `bracket.json`'s.
+
+A bracket on a subdomain (`worldbeyblade.challonge.com/co5nncw8`) is captured
+from that subdomain; asking `challonge.com` about it from that page is refused.
+`ChallongeUrl` keeps the subdomain for this reason.
+
+`bracket.json` is the stage at the top: the cut when there are groups, the whole
+bracket otherwise, ranked by its `module_standings` (a one-stage table bracket
+also has `standings`, which hold the same rows). Each group in `group_stage.json`
+carries its own `standings`. A match in `matches_by_round` names its players by
+`player1_id`/`player2_id` and the stage lists them once in `participants`; the
+third-place playoff still embeds the player objects.
+
+Snapshots made before #137 came from `/module` and are never rewritten. Their
+standings columns are that page's table headers (`Match W-L-T (wins +1.0, ties
++0.5)`, `Buchholz`); a capture's are the JSON's keys (`wins`, `median
+buchholz`). `ChallongeRecordReader` reads both, and `app:verify-challonge`
+compares a `/module` snapshot with a capture on everything but its standings.
+When the route changed, every saved bracket was re-read through it and every
+match, entrant, round and rank agreed.
 
 The group stage and the final stage of the same bracket use **disjoint id
 spaces**. A blader who plays both appears under two unrelated ids with only
@@ -32,21 +61,24 @@ as `third_place_match`, and again as `consolation_matches`. Miss it and every
 bracket with a cut is one match short; merge it in unflagged and it looks like
 the final, which is how the knockout winner is identified.
 
-A standings row does not reliably carry the participant's name: a blader who
-linked their Challonge account is rendered as **that account instead**. Rows are
-joined to participants through the match ids in their match-history cell.
+A standings row in a `/module` snapshot does not reliably carry the participant's
+name: a blader who linked their Challonge account was rendered as **that account
+instead**, so those rows are joined to participants through the match ids in
+their match-history cell. A captured row states its `participant_id`, and
+`ChallongeStandingsResolver` takes that as read before inferring anything.
 
 ## The rules
 
 - **Nothing reads a Challonge bracket without the smoke check.** It lives inside
-  `ChallongeFetcher`, ahead of the parse and the write, so an import cannot begin
-  on a page that has changed shape — and a path added later inherits the gate
-  rather than having to remember it. `app:challonge-smoke` runs the same check on
-  its own, against a live bracket, a page saved with `--file`, or on a cron.
-  A consequence worth knowing: a bracket whose ranking stage renders no readable
-  standings can no longer be captured at all. That is deliberate — there is no
-  finishing order to import out of one — and `app:challonge-smoke` is how such a
-  page is looked at instead.
+  `ChallongeCaptureReader`, ahead of the parse and the write, so an import cannot
+  begin on a capture that has changed shape — and a path added later inherits the
+  gate rather than having to remember it. `app:challonge-smoke` runs the same
+  check on its own, against a capture on disk. There is no scheduled run any
+  more: a server has nothing it can watch.
+  A consequence worth knowing: a bracket whose ranking stage has no standings
+  cannot be captured at all. That is deliberate — there is no finishing order to
+  import out of one — and `app:challonge-smoke` is how such a capture is looked
+  at instead.
 - **A Challonge snapshot is a transcription, not an interpretation.**
   `var/data/challonge/<slug>.json` keeps every fact the bracket stated — every
   match with its per-game scorelines, the entrants, the standings tables column
@@ -78,21 +110,23 @@ joined to participants through the match ids in their match-history cell.
   `TournamentMatch::transcribeGames()`. Team events still archive entrants
   rather than blader-level matches; their snapshot preserves every set.
 - **A bracket that changed after it was imported is found by asking, not by
-  noticing.** `app:verify-challonge` re-fetches one and diffs it against the
-  snapshot, everything except `fetched_at` — which every fetch rewrites, so a
-  re-fetch of an unchanged bracket produces one line of `git diff` and looking
+  noticing.** `app:verify-challonge` reads a fresh capture and diffs it against
+  the snapshot, everything except `fetched_at` — which every capture rewrites, so
+  a re-capture of an unchanged bracket produces one line of `git diff` and looking
   at that is not the same check. It writes nothing either way; capturing a
   change is still `app:fetch-challonge`, followed by archiving again.
 - **A bracket is imported through a preview, and the preview writes nothing.**
   `/admin/import` has two ways in. The textarea is unchanged and stays — it is
-  what you use when a bracket will not parse on an event night. The other pastes
-  a URL, fetches, and renders a screen that proves which bracket came back,
+  what you use when a bracket will not parse on an event night. The other takes
+  a URL and the bracket's capture, and renders a screen that proves which bracket
+  came back — neither document carries the slug, so this screen is what shows
+  the capture is of the bracket named —
   turns every name the league cannot read into a required decision, seeds the
   finishing order from the standings with the F1 matrix already applied, and
   shows the files and the exact `repeat.sh` lines a confirm will write. The
   snapshot is held in the session between the two requests, so the bracket that
   was approved is the bracket that is imported; the passphrase is checked on the
-  confirm, because fetching a public page writes nothing. **Nothing is written
+  confirm, because reading a capture writes nothing. **Nothing is written
   until every unresolved name is answered**, and that is checked against a
   preview rebuilt on the server rather than against what the browser posted —
   which is why the confirm carries only choices and needs no signature.
