@@ -167,9 +167,10 @@ class. The `writing-tests` skill has the full picture. The core of it:
   alias table) rather than a written-out total, which fails every ordinary
   Tuesday and teaches everybody to paste the new number in. `writing-tests`
   has the reasoning.
-- **No test reaches Challonge.** `config/services_test.yaml` hands
-  `ChallongeFetcher` a `MockHttpClient` answering from `tests/Fixtures/challonge/`.
-  A test needing a new bracket shape adds a fixture there rather than a URL.
+- **Nothing reaches Challonge, tests included.** A bracket comes in as a browser
+  capture — two JSON documents (#137) — so a test hands over the captures in
+  `tests/Fixtures/challonge/captures/` through `tests/Support/ChallongeCaptures`.
+  A test needing a new bracket shape adds a capture there.
 - `var/data/imports/` and `var/data/challonge/` are **tracked by git** and hold
   real league data. Nothing else under `var/` belongs in git.
 

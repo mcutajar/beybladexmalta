@@ -31,11 +31,15 @@ description: How this project's test suite is put together — the base test cas
 - `var/data/imports/` and `var/data/challonge/` are **tracked by git** and hold real
   league data — the placement lists, and the captured Challonge brackets. Tests that
   write there must clean up after themselves in `tearDown()`.
-- **No test reaches Challonge.** `config/services_test.yaml` hands `ChallongeFetcher`
-  a `MockHttpClient` built by `tests/Support/FakeChallonge`, which answers from
-  `tests/Fixtures/challonge/` and, like the real site, only renders standings when
-  `show_standings=1` was sent. A test needing a new bracket shape adds a fixture
-  there rather than a URL.
+- **No test reaches Challonge**, because nothing in the app does: a bracket arrives
+  as a browser capture, the two JSON documents the bracket page loads (#137).
+  `tests/Support/ChallongeCaptures` hands over the captures in
+  `tests/Fixtures/challonge/captures/<slug>/` — as strings for a service, as
+  `--bracket`/`--group-stage` options for a command, and decoded for a test that
+  corrupts one field of the real thing. `fixture1` is small and awkward on purpose,
+  `fixture2` has no standings, and `vcxocrcg` is a real capture verbatim, checked
+  against the snapshot the old route made of the same evening. A test needing a new
+  bracket shape adds a capture there.
 - Nothing else under `var/` belongs in git. `var/tailwind/` holds the built
   stylesheet and a ~112 MB downloaded Tailwind binary; both are generated.
 - `SymfonyStyle` hard-wraps console output, so normalise whitespace before
