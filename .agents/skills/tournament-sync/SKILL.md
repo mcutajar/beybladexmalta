@@ -64,8 +64,11 @@ rules one out, with the reason:
 | `fs943zb4` | Gamebreaker 5 Dec 2026: left in the group stage; `p6hf8v1m` is that evening's event. |
 
 **Kids' events** (GamesPlus "Kids" / "Under 12", Swiss, usually the day before
-the Sunday event) have never been imported. Ask the user before importing one;
-do not decide either way yourself. Record the answer in the skip list.
+the Sunday event) are candidates like any other, and are **always imported
+`--unranked`**, even while a season is running: the user decided this on 14
+December 2026. Title them `Gamesplus Kids MM-DD`. Five were outstanding then:
+`5efuwzb6` (11 Jul), `15lv40gl` (12 Sep), `6venzftk` (3 Oct), `pgdf9rfo`
+(7 Nov) and `n6rqsoal` (5 Dec).
 
 Report the candidates as a table (date, organiser, slug, format, entrants)
 before going further.
@@ -77,7 +80,7 @@ both is an error by design. Seasons are created by `app:create-season` lines in
 `repeat.sh`, and seasons have no end date in the data, so **whether a season is
 running is the user's call**. Ask unless they have said. As of December 2026
 there is none: Season 1's last scored event was 4 November 2026, and everything
-since is imported `--unranked`.
+since is imported `--unranked`. Kids' events are unranked whatever the season.
 
 An unranked event awards no points and writes no `TournamentResult` rows; its
 matches are still archived and count towards records.
