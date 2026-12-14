@@ -19,6 +19,7 @@ to go looking.
 | `design-proposal` | The format for proposing a layout before it is built |
 | `challonge-import` | Reading, snapshotting, importing and archiving brackets; aliases, teams, the import preview |
 | `release-and-deploy` | Cutting a release, publishing the image, deploying, rolling back |
+| `tournament-sync` | On request only: finding the organisers' brackets not yet imported, importing them into production, recording them in `repeat.sh` |
 
 ## The one rule: everything runs in the container
 
