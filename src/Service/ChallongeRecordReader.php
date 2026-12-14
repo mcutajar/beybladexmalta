@@ -27,6 +27,15 @@ use App\Dto\ChallongeStanding;
  * whatsoever — eight rows of a rank and a match history — and a zero would be
  * a claim the bracket never made.
  *
+ * A snapshot made from a browser capture states the same facts under the
+ * JSON's own keys instead (see ChallongeStandingsReader): the record as
+ * `wins`, `losses`, `ties` and `byes`, and the organiser's ranking values as
+ * `custom` (the Swiss score), `median buchholz`, `match wins vs tied` (TB),
+ * `points scored` (Pts) and `points difference` (Pts Diff). Each is read here
+ * as the column it was printed under. That pairing is not a guess: when the
+ * capture route was introduced every captured bracket was re-read through it,
+ * and on every row of every stage the two vocabularies agreed.
+ *
  * Two columns are read by nothing and stay in the snapshot: `Set Wins` and
  * `Set Ties`, which appear in the league's one round-robin stage. `Pts` is
  * the entrants' Beyblade-points total and is emphatically not the
@@ -49,6 +58,25 @@ class ChallongeRecordReader
 
     private const string POINTS_DIFFERENTIAL = 'pts diff';
 
+    /**
+     * The same statistics under the keys a browser capture states them with.
+     */
+    private const string WINS = 'wins';
+
+    private const string LOSSES = 'losses';
+
+    private const string TIES = 'ties';
+
+    private const string CUSTOM_SCORE = 'custom';
+
+    private const string MEDIAN_BUCHHOLZ = 'median buchholz';
+
+    private const string WINS_AGAINST_TIED = 'match wins vs tied';
+
+    private const string POINTS_SCORED = 'points scored';
+
+    private const string POINTS_DIFFERENCE = 'points difference';
+
     public function read(ChallongeStanding $standing): ChallongeRecord
     {
         $columns = [];
@@ -60,15 +88,15 @@ class ChallongeRecordReader
         [$wins, $losses, $ties] = $this->winsLossesTies($columns[self::WINS_LOSSES_TIES] ?? null);
 
         return new ChallongeRecord(
-            wins: $wins,
-            losses: $losses,
-            ties: $ties,
+            wins: $wins ?? $this->integer($columns[self::WINS] ?? null),
+            losses: $losses ?? $this->integer($columns[self::LOSSES] ?? null),
+            ties: $ties ?? $this->integer($columns[self::TIES] ?? null),
             byes: $this->integer($columns[self::BYES] ?? null),
-            score: $this->decimal($columns[self::SCORE] ?? null),
-            buchholz: $this->decimal($columns[self::BUCHHOLZ] ?? null),
-            tieBreak: $this->decimal($columns[self::TIE_BREAK] ?? null),
-            points: $this->integer($columns[self::POINTS] ?? null),
-            pointsDifferential: $this->integer($columns[self::POINTS_DIFFERENTIAL] ?? null),
+            score: $this->decimal($columns[self::SCORE] ?? $columns[self::CUSTOM_SCORE] ?? null),
+            buchholz: $this->decimal($columns[self::BUCHHOLZ] ?? $columns[self::MEDIAN_BUCHHOLZ] ?? null),
+            tieBreak: $this->decimal($columns[self::TIE_BREAK] ?? $columns[self::WINS_AGAINST_TIED] ?? null),
+            points: $this->integer($columns[self::POINTS] ?? $columns[self::POINTS_SCORED] ?? null),
+            pointsDifferential: $this->integer($columns[self::POINTS_DIFFERENTIAL] ?? $columns[self::POINTS_DIFFERENCE] ?? null),
         );
     }
 

@@ -7,39 +7,46 @@ namespace App\Tests\Service;
 use App\Dto\ChallongeSmokeFinding;
 use App\Dto\ChallongeSmokeOutcome;
 use App\Dto\ChallongeSmokeReport;
-use App\Service\ChallongeModuleParser;
 use App\Service\ChallongeSmokeCheck;
-use App\Service\ChallongeStandingsParser;
-use App\Tests\Support\FakeChallonge;
+use App\Tests\Support\ChallongeCaptures;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The check, put to the module page the fixtures hold and then to the same
- * page with one piece taken out of it.
+ * The check, put to the capture the fixtures hold and then to the same
+ * capture with one piece taken out of it.
  *
  * The corruptions are made here rather than committed as files of their own,
  * because a corrupted fixture is only worth anything while it is otherwise
- * identical to the real one. Each is the real page with one field renamed,
+ * identical to the real one. Each is the real capture with one field renamed,
  * emptied or removed — which is the shape of the change this whole check
  * exists to survive.
  */
 final class ChallongeSmokeCheckTest extends TestCase
 {
-    private ChallongeModuleParser $parser;
-
     private ChallongeSmokeCheck $check;
+
+    /**
+     * @var array<string, mixed>
+     */
+    private array $bracket;
+
+    /**
+     * @var array<string, mixed>
+     */
+    private array $groupStage;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->parser = new ChallongeModuleParser();
-        $this->check = new ChallongeSmokeCheck($this->parser, new ChallongeStandingsParser());
+        $this->check = new ChallongeSmokeCheck();
+        $this->bracket = ChallongeCaptures::decodedBracket();
+        $this->groupStage = ChallongeCaptures::decodedGroupStage();
     }
 
     public function testTheFixtureBracketPassesEveryExpectation(): void
     {
-        $report = $this->check->check(FakeChallonge::modulePage(), 'the fixture');
+        $report = $this->check->check(ChallongeCaptures::bracket(), ChallongeCaptures::groupStage(), 'the fixture');
 
         self::assertTrue($report->passed(), $report->problem());
         self::assertSame('', $report->problem());
@@ -52,16 +59,16 @@ final class ChallongeSmokeCheckTest extends TestCase
     /**
      * A passing run still says what it read, so a change that is not a failure
      * — a round fewer, a standings table half the size — is visible to
-     * somebody watching the scheduled run.
+     * whoever runs it.
      */
     public function testAPassingRunSaysWhatItFound(): void
     {
-        $report = $this->check->check(FakeChallonge::modulePage(), 'the fixture');
+        $report = $this->check->check(ChallongeCaptures::bracket(), ChallongeCaptures::groupStage(), 'the fixture');
 
         self::assertSame(
             [
-                '29 KB of HTML.',
-                'a store carrying requested_plotter, tournament, rounds, third_place_match, consolation_matches, matches_by_round, groups.',
+                '10 KB carrying requested_plotter, tournament, rounds, third_place_match, consolation_matches, matches_by_round, participants, module_standings.',
+                '1 group.',
                 'tournament 18169778, complete, with tournament_type "single elimination".',
                 '2 in the group stage "Group A".',
                 '3 across 2 rounds of the group stage "Group A".',
@@ -72,53 +79,76 @@ final class ChallongeSmokeCheckTest extends TestCase
         );
     }
 
-    public function testItRefusesAResponseThatIsNotAPage(): void
+    /**
+     * The real capture, verbatim from Challonge.
+     */
+    public function testARealCapturePasses(): void
     {
-        $report = $this->check->check('{"error":"unauthorized"}', 'the fixture');
+        $report = $this->check->check(
+            ChallongeCaptures::bracket(ChallongeCaptures::REAL_SLUG),
+            ChallongeCaptures::groupStage(ChallongeCaptures::REAL_SLUG),
+            'vcxocrcg',
+        );
 
-        self::assertSame('an HTML page', $this->failureOf($report)->expectation);
-        self::assertStringContainsString('{"error":"unauthorized"}', $this->failureOf($report)->detail);
+        self::assertTrue($report->passed(), $report->problem());
     }
 
-    public function testItRefusesAnEmptyResponse(): void
+    public function testABracketWithNoGroupStageSaysSo(): void
     {
-        self::assertSame('an empty response.', $this->failureOf($this->check->check('   ', 'the fixture'))->detail);
+        $report = $this->check->check(ChallongeCaptures::bracket(), '{"groups":[]}', 'the fixture');
+
+        self::assertSame('no group stage.', $report->findings[1]->detail);
+        self::assertSame('2 in the bracket.', $report->findings[3]->detail);
+    }
+
+    public function testItRefusesADocumentThatIsNotJson(): void
+    {
+        $report = $this->check->check('<html><body>Nothing to see.</body></html>', ChallongeCaptures::groupStage(), 'the fixture');
+
+        self::assertSame('a bracket.json that decodes as a JSON object', $this->failureOf($report)->expectation);
+        self::assertStringStartsWith('that bracket.json is not JSON:', $this->failureOf($report)->detail);
+    }
+
+    public function testItRefusesAnEmptyDocument(): void
+    {
+        self::assertSame('that bracket.json is empty.', $this->failureOf($this->check->check('   ', ChallongeCaptures::groupStage(), 'the fixture'))->detail);
     }
 
     /**
-     * The one failure that is not a change of shape: Challonge deciding we are
-     * a robot. It looks exactly like a missing tournament store, so the check
-     * says which of the two it is rather than leaving somebody to guess.
+     * The one failure that is not a change of shape: the document was opened
+     * before the bracket, and Cloudflare answered instead. The check says
+     * which of the two it is rather than leaving somebody to guess.
      */
     public function testItNamesABotCheckStandingInForTheBracket(): void
     {
-        $report = $this->check->check(
-            '<html><body><h1>Just a moment...</h1><p>Verifying you are human.</p></body></html>',
-            'the fixture',
-        );
+        $report = $this->check->check(ChallongeCaptures::bracket(), ChallongeCaptures::CLOUDFLARE_PAGE, 'the fixture');
 
-        self::assertSame('a tournament store that decodes as JSON', $this->failureOf($report)->expectation);
-        self::assertStringContainsString('Verifying you are human', $this->failureOf($report)->detail);
-        self::assertStringContainsString('bot check', $this->failureOf($report)->detail);
-    }
-
-    public function testItRefusesAPageCarryingNoTournamentStore(): void
-    {
-        $report = $this->check->check('<html><body>Nothing to see.</body></html>', 'the fixture');
-
-        self::assertSame('a tournament store that decodes as JSON', $this->failureOf($report)->expectation);
-        self::assertStringContainsString("_initialStoreState['TournamentStore']", $this->failureOf($report)->detail);
+        self::assertSame('a group_stage.json that decodes as a JSON object listing its groups', $this->failureOf($report)->expectation);
+        self::assertStringContainsString('Cloudflare', $this->failureOf($report)->detail);
+        self::assertStringContainsString('Open the bracket in a browser first', $this->failureOf($report)->detail);
     }
 
     /**
-     * Everything after the store is looked for independently, so the first
-     * broken field does not hide the next one. Everything before it is a
-     * prerequisite, and what could not be read is said to be unread rather
-     * than reported as six more failures.
+     * The two documents are told apart by their contents rather than trusted
+     * to be in the right boxes: `bracket.json` pasted twice has no `groups`.
      */
-    public function testAMissingStoreLeavesTheRestUnread(): void
+    public function testItRefusesTheBracketPastedWhereTheGroupStageBelongs(): void
     {
-        $report = $this->check->check('<html><body>Nothing to see.</body></html>', 'the fixture');
+        $report = $this->check->check(ChallongeCaptures::bracket(), ChallongeCaptures::bracket(), 'the fixture');
+
+        self::assertSame('a group_stage.json that decodes as a JSON object listing its groups', $this->failureOf($report)->expectation);
+        self::assertStringStartsWith('a document whose "groups" is null; it holds requested_plotter, tournament', $this->failureOf($report)->detail);
+    }
+
+    /**
+     * Everything after the two documents is looked for independently, so the
+     * first broken field does not hide the next one. The documents themselves
+     * are a prerequisite, and what could not be read is said to be unread
+     * rather than reported as five more failures.
+     */
+    public function testAnUnreadableDocumentLeavesTheRestUnread(): void
+    {
+        $report = $this->check->check(ChallongeCaptures::bracket(), 'not json', 'the fixture');
 
         self::assertCount(7, $report->findings);
         self::assertSame(
@@ -135,12 +165,11 @@ final class ChallongeSmokeCheckTest extends TestCase
         );
     }
 
-    public function testItRefusesAStoreWithNoTournamentType(): void
+    public function testItRefusesATournamentWithNoType(): void
     {
-        $store = $this->fixtureStore();
-        unset($store['tournament']['tournament_type']);
+        unset($this->bracket['tournament']['tournament_type']);
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        $report = $this->checkTheCapture();
 
         self::assertSame('a tournament with an id and a format', $this->failureOf($report)->expectation);
         self::assertSame('a tournament whose "tournament_type" is null.', $this->failureOf($report)->detail);
@@ -148,10 +177,9 @@ final class ChallongeSmokeCheckTest extends TestCase
 
     public function testItRefusesABracketWithNoRounds(): void
     {
-        $store = $this->fixtureStore();
-        $store['groups'][0]['rounds'] = [];
+        $this->groupStage['groups'][0]['rounds'] = [];
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        $report = $this->checkTheCapture();
 
         self::assertSame('at least one round', $this->failureOf($report)->expectation);
         self::assertSame('the group stage "Group A", whose "rounds" is empty.', $this->failureOf($report)->detail);
@@ -159,10 +187,9 @@ final class ChallongeSmokeCheckTest extends TestCase
 
     public function testItRefusesABracketWhoseMatchesAreGone(): void
     {
-        $store = $this->fixtureStore();
-        $store['groups'][0]['matches_by_round'] = [];
+        $this->groupStage['groups'][0]['matches_by_round'] = [];
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        $report = $this->checkTheCapture();
 
         self::assertSame('at least one match', $this->failureOf($report)->expectation);
         self::assertSame('the group stage "Group A", whose "matches_by_round" holds no matches.', $this->failureOf($report)->detail);
@@ -175,12 +202,11 @@ final class ChallongeSmokeCheckTest extends TestCase
      */
     public function testItNamesTheMatchFieldThatWentMissing(): void
     {
-        $store = $this->fixtureStore();
-        $match = &$store['groups'][0]['matches_by_round']['1'][0];
+        $match = &$this->groupStage['groups'][0]['matches_by_round']['1'][0];
         $match['score_line'] = $match['scores'];
         unset($match['scores']);
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        $report = $this->checkTheCapture();
 
         self::assertSame('matches carrying an id, two named entrants, the scores and a winner', $this->failureOf($report)->expectation);
         self::assertStringContainsString('carrying no "scores" field', $this->failureOf($report)->detail);
@@ -189,12 +215,9 @@ final class ChallongeSmokeCheckTest extends TestCase
 
     public function testItRefusesAMatchWhoseWinnerIsNoLongerANumber(): void
     {
-        $store = $this->fixtureStore();
-        $store['groups'][0]['matches_by_round']['1'][0]['winner_id'] = 'Obelix';
+        $this->groupStage['groups'][0]['matches_by_round']['1'][0]['winner_id'] = 'Obelix';
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
-
-        self::assertStringContainsString('whose "winner_id" is string', $this->failureOf($report)->detail);
+        self::assertStringContainsString('whose "winner_id" is string', $this->failureOf($this->checkTheCapture())->detail);
     }
 
     /**
@@ -204,173 +227,168 @@ final class ChallongeSmokeCheckTest extends TestCase
      */
     public function testItNamesAMatchIdThatWentMissing(): void
     {
-        $store = $this->fixtureStore();
-        $match = &$store['groups'][0]['matches_by_round']['1'][0];
+        $match = &$this->groupStage['groups'][0]['matches_by_round']['1'][0];
         $match['match_id'] = $match['id'];
         unset($match['id']);
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        $report = $this->checkTheCapture();
 
-        self::assertSame('matches carrying an id, two named entrants, the scores and a winner', $this->failureOf($report)->expectation);
         self::assertStringContainsString('carrying no "id" field', $this->failureOf($report)->detail);
         self::assertStringContainsString('match_id', $this->failureOf($report)->detail);
     }
 
     /**
-     * The expensive one. ChallongeStoreNormaliser builds its entrant list from
-     * a player's `id` and `display_name` together and skips a player missing
-     * either, so a rename of the nested id costs every entrant in the stage
-     * and raises nothing: the snapshot is written with no participants at all
-     * and every player id null.
+     * The expensive one. A match names its players by id and the stage lists
+     * them once; an id the list does not hold is an entrant who would vanish
+     * from the stage without a word.
+     */
+    public function testItRefusesAPlayerTheStageDoesNotList(): void
+    {
+        $this->groupStage['groups'][0]['matches_by_round']['1'][0]['player1_id'] = 999;
+
+        $report = $this->checkTheCapture();
+
+        self::assertSame('matches carrying an id, two named entrants, the scores and a winner', $this->failureOf($report)->expectation);
+        self::assertStringContainsString('whose player1 (999) is not in the stage\'s "participants"', $this->failureOf($report)->detail);
+    }
+
+    /**
+     * And the same rule where the player is still carried whole, as the
+     * third-place playoff's are: an entrant is an id and a name together.
      */
     public function testItRefusesAnEntrantCarryingHalfAnIdentity(): void
     {
-        $store = $this->fixtureStore();
-        $player = &$store['groups'][0]['matches_by_round']['1'][0]['player1'];
+        $player = &$this->bracket['third_place_match']['player1'];
         $player['participant_uid'] = $player['id'];
         unset($player['id']);
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        $report = $this->checkTheCapture();
 
-        self::assertSame('matches carrying an id, two named entrants, the scores and a winner', $this->failureOf($report)->expectation);
-        self::assertStringContainsString('whose "player1" is named "Obelix" but carries no numeric "id"', $this->failureOf($report)->detail);
+        self::assertStringContainsString('but carries no numeric "id"', $this->failureOf($report)->detail);
         self::assertStringContainsString('participant_uid', $this->failureOf($report)->detail);
     }
 
     public function testItRefusesAnEntrantWithNoNameLeft(): void
     {
-        $store = $this->fixtureStore();
-        $player = &$store['groups'][0]['matches_by_round']['1'][0]['player2'];
-        $player['name'] = $player['display_name'];
-        unset($player['display_name']);
+        foreach ($this->groupStage['groups'][0]['participants'] as $id => $entrant) {
+            $this->groupStage['groups'][0]['participants'][$id]['name'] = $entrant['display_name'];
+            unset($this->groupStage['groups'][0]['participants'][$id]['display_name']);
+        }
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
-
-        self::assertStringContainsString('carries no "display_name"', $this->failureOf($report)->detail);
+        self::assertStringContainsString('carries no "display_name"', $this->failureOf($this->checkTheCapture())->detail);
     }
 
     /**
      * And the other half of that rule: a slot nobody has reached yet is null in
-     * every bracket with a cut, and 8 of them sit in the captured corpus. An
-     * empty slot is a bracket mid-event, not a change of shape.
+     * every bracket with a cut. An empty slot is a bracket mid-event, not a
+     * change of shape.
      */
     public function testAnUnfilledSlotIsOrdinary(): void
     {
-        $store = $this->fixtureStore();
-        $store['groups'][0]['matches_by_round']['2'][0]['player1'] = null;
-        $store['groups'][0]['matches_by_round']['2'][0]['player2'] = [];
+        $this->groupStage['groups'][0]['matches_by_round']['2'][0]['player1_id'] = null;
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        $report = $this->checkTheCapture();
 
         self::assertTrue($report->passed(), $report->problem());
         self::assertSame('8 matches: 7 name two entrants, 7 carry a winner and a scoreline.', $report->findings[5]->detail);
     }
 
     /**
-     * A rename that stayed self-consistent — every player object losing both
-     * halves at once — would leave a bracket in which nobody plays anybody,
-     * which is not a bracket.
+     * A rename that stayed self-consistent — every player reference going at
+     * once — would leave a bracket in which nobody plays anybody, which is not
+     * a bracket.
      */
     public function testItRefusesABracketInWhichNobodyPlaysAnybody(): void
     {
-        $store = $this->fixtureStore();
-
-        foreach (['1', '2'] as $round) {
-            foreach ($store['groups'][0]['matches_by_round'][$round] as $position => $match) {
-                $store['groups'][0]['matches_by_round'][$round][$position]['player1'] = null;
-                $store['groups'][0]['matches_by_round'][$round][$position]['player2'] = null;
+        foreach ($this->groupStage['groups'][0]['matches_by_round'] as $round => $matches) {
+            foreach (array_keys($matches) as $position) {
+                $this->groupStage['groups'][0]['matches_by_round'][$round][$position]['player1_id'] = null;
+                $this->groupStage['groups'][0]['matches_by_round'][$round][$position]['player2_id'] = null;
             }
         }
 
-        unset($store['groups'][0]['tournament'], $store['rounds'], $store['matches_by_round'], $store['consolation_matches'], $store['third_place_match']);
+        unset($this->bracket['matches_by_round'], $this->bracket['consolation_matches'], $this->bracket['third_place_match']);
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
+        self::assertStringContainsString('not one of which names two entrants', $this->failureOf($this->checkTheCapture())->detail);
+    }
 
-        self::assertStringContainsString('not one of which names two entrants', $this->failureOf($report)->detail);
+    public function testItRefusesABracketWithNoStandings(): void
+    {
+        $report = $this->check->check(
+            ChallongeCaptures::bracket(ChallongeCaptures::SLUG_WITHOUT_STANDINGS),
+            ChallongeCaptures::groupStage(ChallongeCaptures::SLUG_WITHOUT_STANDINGS),
+            'the fixture',
+        );
+
+        self::assertSame('standings for the stage that orders the event', $this->failureOf($report)->expectation);
+        self::assertStringContainsString('the group stage "Group A" with no standings at all', $this->failureOf($report)->detail);
     }
 
     /**
-     * `show_standings=1` is on every URL this app builds, so a bracket that
-     * renders no table even then is one nothing can rank.
+     * Standings that are still sent but hold nothing are the same problem
+     * arriving quietly, and are the one a capture would otherwise write.
      */
-    public function testItRefusesABracketThatRendersNoStandings(): void
+    public function testItRefusesStandingsWithNoRows(): void
     {
-        $report = $this->check->check(FakeChallonge::modulePage(withStandings: false), 'the fixture');
+        $this->groupStage['groups'][0]['standings']['rows'] = [];
 
-        self::assertSame('a standings table for the stage that orders the event', $this->failureOf($report)->expectation);
-        self::assertStringContainsString('show_standings=1', $this->failureOf($report)->detail);
+        $report = $this->checkTheCapture();
+
+        self::assertSame('standings for the stage that orders the event', $this->failureOf($report)->expectation);
+        self::assertSame('standings for the group stage "Group A" with no rows in them.', $this->failureOf($report)->detail);
     }
 
-    /**
-     * A table that is still rendered but no longer parses is the same problem
-     * arriving quietly, and is the one a fetch would otherwise write to disk.
-     */
-    public function testItRefusesAStandingsTableWhoseRowsNoLongerParse(): void
+    public function testItRefusesARowWithNoRank(): void
     {
-        $store = $this->fixtureStore();
-        $store['groups'][0]['scorecard_html'] = "<div id='scorecard'><p>Standings are moving to a new home.</p></div>";
+        $this->groupStage['groups'][0]['standings']['rows'][2]['position'] = $this->groupStage['groups'][0]['standings']['rows'][2]['rank'];
+        unset($this->groupStage['groups'][0]['standings']['rows'][2]['rank']);
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
-
-        self::assertSame('a standings table for the stage that orders the event', $this->failureOf($report)->expectation);
-        self::assertStringContainsString('parses to no rows', $this->failureOf($report)->detail);
+        self::assertStringContainsString('row 3 carries no whole-number "rank"', $this->failureOf($this->checkTheCapture())->detail);
     }
 
     /**
      * Where the standings are is the one thing that depends on the shape the
-     * bracket claims to be: a group renders them into the store, and a bracket
-     * with no groups renders them into the page body instead.
+     * bracket claims to be: a group carries its own, and a bracket with no
+     * groups is ranked by `bracket.json`'s `module_standings`.
      */
-    public function testAOneStageBracketIsCheckedAgainstThePageBody(): void
+    public function testAOneStageBracketIsCheckedAgainstTheModulesStandings(): void
     {
-        $store = $this->fixtureStore();
-        $scorecard = $store['groups'][0]['scorecard_html'];
-        unset($store['groups']);
+        $this->bracket['module_standings'] = $this->groupStage['groups'][0]['standings'];
+        $this->groupStage = ['groups' => []];
 
-        $report = $this->check->check($this->pageFor($store, $scorecard), 'the fixture');
+        $report = $this->checkTheCapture();
 
         self::assertTrue($report->passed(), $report->problem());
         self::assertSame('4 rows for the bracket.', $report->findings[6]->detail);
     }
 
-    public function testAOneStageBracketWithNothingInTheBodyIsRefused(): void
+    public function testAOneStageBracketWithNoModuleStandingsIsRefused(): void
     {
-        $store = $this->fixtureStore();
-        unset($store['groups']);
+        unset($this->bracket['module_standings']);
+        $this->groupStage = ['groups' => []];
 
-        $report = $this->check->check($this->pageFor($store), 'the fixture');
-
-        self::assertSame('a standings table for the stage that orders the event', $this->failureOf($report)->expectation);
-        self::assertStringContainsString('the bracket with no standings table', $this->failureOf($report)->detail);
+        self::assertStringContainsString('the bracket with no standings at all', $this->failureOf($this->checkTheCapture())->detail);
     }
 
     /**
-     * The sentence a fetch aborts with, and the one the scheduled run puts in
-     * front of somebody who was not expecting to hear from it.
+     * The sentence a capture is refused with.
      */
     public function testTheProblemSaysWhatWasExpectedAndWhatCameBack(): void
     {
-        $report = $this->check->check(
-            '<html><body>Nothing to see.</body></html>',
-            'https://challonge.com/fixture1/module?show_standings=1',
-        );
+        $report = $this->check->check(ChallongeCaptures::bracket(), '{"groups":"none"}', 'https://challonge.com/fixture1');
 
-        self::assertStringContainsString('https://challonge.com/fixture1/module?show_standings=1', $report->problem());
-        self::assertStringContainsString('Expected a tournament store that decodes as JSON;', $report->problem());
-        self::assertStringContainsString("found the page carries no _initialStoreState['TournamentStore']", $report->problem());
+        self::assertSame(
+            'The capture of https://challonge.com/fixture1 is not the bracket this reads. Expected a group_stage.json that decodes as a JSON object listing its groups; found a document whose "groups" is string; it holds groups.',
+            $report->problem(),
+        );
     }
 
-    /**
-     * The scheduled run in .github/workflows/challonge-smoke.yaml sorts a route
-     * change from a Challonge it could not reach by looking for this phrase,
-     * and files a different issue for each. Reword it and the workflow wants
-     * rewording in the same commit.
-     */
-    public function testTheProblemCarriesThePhraseTheScheduledRunSortsOn(): void
+    private function checkTheCapture(): ChallongeSmokeReport
     {
-        self::assertStringContainsString(
-            'is not the page this reads',
-            $this->check->check('<html><body>Nothing to see.</body></html>', 'the fixture')->problem(),
+        return $this->check->check(
+            ChallongeCaptures::encode($this->bracket),
+            ChallongeCaptures::encode($this->groupStage),
+            'the fixture',
         );
     }
 
@@ -378,32 +396,8 @@ final class ChallongeSmokeCheckTest extends TestCase
     {
         $failure = $report->failure();
 
-        self::assertNotNull($failure, 'The page was expected to fail the smoke check.');
+        self::assertNotNull($failure, 'The capture was expected to fail the smoke check.');
 
         return $failure;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function fixtureStore(): array
-    {
-        return $this->parser->readStore(FakeChallonge::modulePage());
-    }
-
-    /**
-     * The fixture's own tournament store, put back into a page. Enough of one
-     * for the check, which reads exactly two things off a module page: the
-     * store, and the standings table under #scorecard.
-     *
-     * @param array<string, mixed> $store
-     */
-    private function pageFor(array $store, ?string $bodyScorecard = null): string
-    {
-        return sprintf(
-            "<html><body>%s<script>window._initialStoreState['TournamentStore'] = %s;</script></body></html>",
-            null === $bodyScorecard ? '' : sprintf("<div id='scorecard'>%s</div>", $bodyScorecard),
-            json_encode($store, \JSON_THROW_ON_ERROR),
-        );
     }
 }

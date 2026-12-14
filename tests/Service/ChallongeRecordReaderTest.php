@@ -49,6 +49,44 @@ final class ChallongeRecordReaderTest extends TestCase
     }
 
     /**
+     * A snapshot made from a browser capture states the same row under the
+     * JSON's own keys. These are the pairings every captured bracket agreed
+     * on, row for row, when the corpus was re-read through the new route.
+     */
+    public function testItReadsACapturedSwissRow(): void
+    {
+        $record = $this->reader->read($this->standing([
+            'played' => '5',
+            'wins' => '4',
+            'losses' => '1',
+            'ties' => '0',
+            'byes' => '1',
+            'custom' => '4.0',
+            'median buchholz' => '10.0',
+            'match wins vs tied' => '1',
+            'points scored' => '89',
+            'points difference' => '-17',
+        ]));
+
+        self::assertSame([4, 1, 0], [$record->wins, $record->losses, $record->ties]);
+        self::assertSame(1, $record->byes);
+        self::assertSame(4.0, $record->score);
+        self::assertSame(10.0, $record->buchholz);
+        self::assertSame(1.0, $record->tieBreak);
+        self::assertSame(89, $record->points);
+        self::assertSame(-17, $record->pointsDifferential);
+    }
+
+    /**
+     * Not every organiser ranks by the median: a plain Buchholz arrives under
+     * the old column's own name, and is read as it always was.
+     */
+    public function testAPlainBuchholzIsStillBuchholz(): void
+    {
+        self::assertSame(9.0, $this->reader->read($this->standing(['buchholz' => '9.0']))->buchholz);
+    }
+
+    /**
      * A tie is worth half a win, so the score column is not an integer and
      * cannot be stored as one.
      */

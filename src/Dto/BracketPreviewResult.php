@@ -39,7 +39,7 @@ enum BracketPreviewResult
     /**
      * The bracket has no standings table, so it states no finishing order.
      *
-     * `ChallongeFetcher` refuses to capture one at all, so this is only
+     * `ChallongeCaptureReader` refuses to read one at all, so this is only
      * reachable from a snapshot captured before that check existed.
      */
     case NoStandings;

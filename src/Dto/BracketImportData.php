@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Dto;
 
 /**
- * What is typed to start a bracket import: a link, and the three things the
- * bracket does not say.
+ * What is typed to start a bracket import: a link, the bracket as a browser
+ * captured it, and the three things the bracket does not say.
+ *
+ * The capture is the two documents Challonge's bracket page loads (see
+ * ChallongeCapture), pasted as they were saved. A server cannot read them for
+ * itself any more, so the person importing — who has the bracket open anyway
+ * — brings them along.
  *
  * Challonge knows the entrants, the matches and the finishing order. It does
  * not know what the league calls the evening, when the league says it was held
  * — the bracket carries timestamps for when it was *created*, which is not the
- * same thing — or which season it counts towards. Those four fields are
- * settled before the network call and never re-read from the browser
- * afterwards.
+ * same thing — or which season it counts towards. Those fields are settled
+ * before the preview and never re-read from the browser afterwards.
  *
  * The season carries **three** states rather than two, and keeping the middle
  * one apart from the first is the whole of #91's entry form:
@@ -45,6 +49,8 @@ final class BracketImportData
         public string $challongeUrl = '',
         public string $title = '',
         public string $date = '',
+        public string $bracketJson = '',
+        public string $groupStageJson = '',
     ) {
     }
 }

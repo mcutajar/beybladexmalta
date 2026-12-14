@@ -46,6 +46,35 @@ final class ChallongeStandingsResolverTest extends TestCase
     }
 
     /**
+     * A captured row names its entrant outright, and that is taken as read
+     * before anything is inferred — even where the name alone would have
+     * pointed at somebody else.
+     */
+    public function testARowThatNamesItsEntrantIsJoinedByThatId(): void
+    {
+        $placings = $this->resolver->resolve($this->swissStage([
+            $this->standing(rank: 1, name: 'Obelix', challongeUser: null, matchIds: [], participantId: 1),
+        ]));
+
+        self::assertSame('legion', $placings[0]->name());
+        self::assertSame(ChallongeJoin::ParticipantId, $placings[0]->join);
+    }
+
+    /**
+     * An id the stage does not hold is no statement at all, and the row is
+     * joined the way an old snapshot's would be.
+     */
+    public function testAnIdTheStageDoesNotHoldFallsBackToTheMatches(): void
+    {
+        $placings = $this->resolver->resolve($this->swissStage([
+            $this->standing(rank: 1, name: null, challongeUser: 'Sanya0207', matchIds: [901, 902], participantId: 99),
+        ]));
+
+        self::assertSame('legion', $placings[0]->name());
+        self::assertSame(ChallongeJoin::MatchIds, $placings[0]->join);
+    }
+
+    /**
      * One match narrows a row to the two people who played it and no further,
      * which is every entrant knocked out in the first round of a cut. There
      * the name is all there is.
@@ -243,7 +272,7 @@ final class ChallongeStandingsResolverTest extends TestCase
     /**
      * @param list<int> $matchIds
      */
-    private function standing(int $rank, ?string $name, ?string $challongeUser, array $matchIds): ChallongeStanding
+    private function standing(int $rank, ?string $name, ?string $challongeUser, array $matchIds, ?int $participantId = null): ChallongeStanding
     {
         return new ChallongeStanding(
             rank: $rank,
@@ -252,6 +281,7 @@ final class ChallongeStandingsResolverTest extends TestCase
             labels: [],
             matchIds: $matchIds,
             columns: [],
+            participantId: $participantId,
         );
     }
 }

@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Dto;
 
 /**
- * What the smoke check made of one Challonge module page.
+ * What the smoke check made of one browser capture of a Challonge bracket.
  *
  * Every expectation is listed whether it held or not, because the value of the
  * check on the day Challonge changes something is the whole checklist: the
  * failure says what broke, and the passes either side of it say how much of
- * the page is still the page we knew.
+ * the capture is still the shape we knew.
  */
 final class ChallongeSmokeReport
 {
     /**
-     * @param string                      $source   where the page came from — a module URL or a file path
+     * @param string                      $source   which bracket the capture is of, or where its files were read from
      * @param list<ChallongeSmokeFinding> $findings in the order they were looked for
      */
     public function __construct(
@@ -75,7 +75,7 @@ final class ChallongeSmokeReport
         }
 
         return sprintf(
-            'The Challonge module page at %s is not the page this reads. Expected %s; found %s',
+            'The capture of %s is not the bracket this reads. Expected %s; found %s',
             $this->source,
             $failure->expectation,
             $failure->detail,

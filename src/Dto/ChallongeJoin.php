@@ -7,13 +7,22 @@ namespace App\Dto;
 /**
  * How a standings row was joined to the entrant it is about.
  *
- * Worth keeping rather than throwing away, because the two ways are not
- * equally trustworthy. The match-id intersection is a fact about who played
- * what; the name is a guess that happens to be right, and a bracket where a
- * lot of rows fell back to it is a bracket to look at.
+ * Worth keeping rather than throwing away, because the ways are not equally
+ * trustworthy. A participant id is Challonge's own statement; the match-id
+ * intersection is a fact about who played what; the name is a guess that
+ * happens to be right, and a bracket where a lot of rows fell back to it is a
+ * bracket to look at.
  */
 enum ChallongeJoin: string
 {
+    /**
+     * The row said outright which entrant it is about. Only a snapshot made
+     * from a browser capture can: the JSON a bracket page loads names each
+     * standings row's `participant_id`, where the table the old module page
+     * rendered named nobody and had to be joined by inference.
+     */
+    case ParticipantId = 'participant_id';
+
     /**
      * Every match in the row's match-history cell was played by exactly one
      * entrant in common, and that is who the row is about.

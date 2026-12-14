@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
-use App\Dto\ChallongeSnapshot;
 use App\Dto\ChallongeUrl;
-use App\Service\ChallongeFetcher;
-use App\Service\ChallongeSnapshotReader;
+use App\Service\ChallongeCaptureReader;
 use App\Service\ChallongeSnapshotWriter;
+use App\Tests\Support\ChallongeCaptures;
 use App\Tests\Support\ConsoleTestCase;
-use App\Tests\Support\FakeChallonge;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * The check that a bracket is still what we captured, against the fixture
- * Challonge in `config/services_test.yaml` — so the real fetcher, parser and
- * normaliser all run and nothing reaches the network.
+ * The check that a bracket is still what we captured, against the captures in
+ * tests/Fixtures/challonge/captures/ — so the real smoke check, reader and
+ * differ all run.
  */
 final class VerifyChallongeCommandTest extends ConsoleTestCase
 {
@@ -29,7 +27,7 @@ final class VerifyChallongeCommandTest extends ConsoleTestCase
     {
         $this->capture();
 
-        $tester = $this->verify(FakeChallonge::SLUG);
+        $tester = $this->verify(ChallongeCaptures::SLUG);
 
         self::assertCommandExited($tester, Command::SUCCESS);
         self::assertCommandSaid($tester, 'fixture1 is what was captured on');
@@ -45,7 +43,7 @@ final class VerifyChallongeCommandTest extends ConsoleTestCase
             return $snapshot;
         });
 
-        $tester = $this->verify(FakeChallonge::SLUG);
+        $tester = $this->verify(ChallongeCaptures::SLUG);
 
         self::assertCommandExited($tester, Command::FAILURE);
         self::assertCommandSaid($tester, 'fixture1 has changed in 1 place since it was captured on');
@@ -61,7 +59,7 @@ final class VerifyChallongeCommandTest extends ConsoleTestCase
         $this->capture();
         $captured = (string) file_get_contents($this->snapshotPath());
 
-        $this->verify(FakeChallonge::SLUG);
+        $this->verify(ChallongeCaptures::SLUG);
 
         self::assertSame($captured, file_get_contents($this->snapshotPath()));
         self::assertLedgerIsEmpty();
@@ -75,29 +73,59 @@ final class VerifyChallongeCommandTest extends ConsoleTestCase
     }
 
     /**
+     * Every snapshot made before December 2026 came from the old `/module`
+     * page, whose standings were a rendered table rather than JSON. Comparing
+     * those row by row against a capture would report every statistic as
+     * changed, so they are left out — and everything that is the same fact
+     * either way is still compared, and still agrees. This is the real 23
+     * August snapshot against the same bracket captured in December.
+     */
+    public function testASnapshotFromTheOldRouteIsComparedOnEverythingButItsStandings(): void
+    {
+        $tester = $this->verify(ChallongeCaptures::REAL_SLUG);
+
+        self::assertCommandExited($tester, Command::SUCCESS);
+        self::assertCommandSaid($tester, 'vcxocrcg was captured from the old /module page');
+        self::assertCommandSaid($tester, 'vcxocrcg is what was captured on');
+    }
+
+    public function testItAsksForTheCaptureWhenNoneWasGiven(): void
+    {
+        $this->capture();
+
+        $tester = $this->executeCommand(['bracket' => ChallongeCaptures::SLUG]);
+
+        self::assertCommandExited($tester, Command::INVALID);
+        self::assertCommandSaid($tester, 'Pass --bracket with the bracket.json a browser saved from https://challonge.com/api/iris/tournament/bracket.json?url=fixture1&embed=1.');
+    }
+
+    /**
      * There is nothing to verify a bracket against until it has been
      * captured once.
      */
     public function testItSaysWhenTheBracketWasNeverCaptured(): void
     {
-        $tester = $this->verify(FakeChallonge::UNKNOWN_SLUG);
+        $tester = $this->verify('nosuchbracket');
 
         self::assertCommandExited($tester, Command::INVALID);
         self::assertCommandSaid($tester, 'Capture the bracket first with app:fetch-challonge.');
     }
 
     /**
-     * A bracket that has been taken down is a change worth shouting about,
-     * and it is not one this command can describe field by field.
+     * A capture that is not the shape this reads is a failure, and not one
+     * this command can describe field by field.
      */
-    public function testABracketThatIsGoneIsAFailure(): void
+    public function testACaptureThatDoesNotReadIsAFailure(): void
     {
-        $this->capture(FakeChallonge::UNREACHABLE_SLUG);
+        $this->capture();
 
-        $tester = $this->verify(FakeChallonge::UNREACHABLE_SLUG);
+        $tester = $this->executeCommand([
+            'bracket' => ChallongeCaptures::SLUG,
+            ...ChallongeCaptures::options(ChallongeCaptures::SLUG_WITHOUT_STANDINGS),
+        ]);
 
         self::assertCommandExited($tester, Command::FAILURE);
-        self::assertCommandSaid($tester, 'Could not reach');
+        self::assertCommandSaid($tester, 'Expected standings for the stage that orders the event');
     }
 
     #[\Override]
@@ -118,36 +146,21 @@ final class VerifyChallongeCommandTest extends ConsoleTestCase
         return [
             ...parent::artifactPaths(),
             $this->snapshotPath(),
-            $this->snapshotPath(FakeChallonge::UNREACHABLE_SLUG),
         ];
     }
 
     /**
      * Captures the fixture bracket the way `app:fetch-challonge` would.
-     *
-     * The unreachable slug is captured under the fixture's contents on
-     * purpose: a snapshot has to exist for the command to get as far as
-     * asking Challonge for it.
      */
-    private function capture(string $slug = FakeChallonge::SLUG): void
+    private function capture(): void
     {
-        $snapshot = $this->service(ChallongeFetcher::class)
-            ->fetch(ChallongeUrl::fromString('https://challonge.com/'.FakeChallonge::SLUG));
-
         $this->service(ChallongeSnapshotWriter::class)->write(
-            FakeChallonge::SLUG === $slug ? $snapshot : $this->renamed($snapshot->toArray(), $slug),
+            $this->service(ChallongeCaptureReader::class)->read(
+                ChallongeUrl::fromString('https://challonge.com/'.ChallongeCaptures::SLUG),
+                ChallongeCaptures::bracket(),
+                ChallongeCaptures::groupStage(),
+            ),
         );
-    }
-
-    /**
-     * @param array<string, mixed> $snapshot
-     */
-    private function renamed(array $snapshot, string $slug): ChallongeSnapshot
-    {
-        $snapshot['slug'] = $slug;
-        $snapshot['source_url'] = sprintf('https://challonge.com/%s/module?show_standings=1', $slug);
-
-        return $this->service(ChallongeSnapshotReader::class)->fromArray($snapshot, 'a test');
     }
 
     /**
@@ -165,13 +178,22 @@ final class VerifyChallongeCommandTest extends ConsoleTestCase
         );
     }
 
-    private function snapshotPath(string $slug = FakeChallonge::SLUG): string
+    private function snapshotPath(string $slug = ChallongeCaptures::SLUG): string
     {
         return sprintf('%s/var/data/challonge/%s.json', self::projectDir(), $slug);
     }
 
+    /**
+     * Verifies against the capture of the same bracket, which for the fixture
+     * is the capture the snapshot was made from.
+     */
     private function verify(string $bracket): CommandTester
     {
-        return $this->executeCommand(['bracket' => $bracket]);
+        $slug = ChallongeUrl::isSlug($bracket) ? $bracket : ChallongeUrl::fromString($bracket)->slug;
+
+        return $this->executeCommand([
+            'bracket' => $bracket,
+            ...(is_dir(dirname(ChallongeCaptures::bracketPath($slug))) ? ChallongeCaptures::options($slug) : []),
+        ]);
     }
 }

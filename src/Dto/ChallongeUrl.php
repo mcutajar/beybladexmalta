@@ -93,6 +93,34 @@ final class ChallongeUrl
     }
 
     /**
+     * Where the bracket page loads its matches and the cut from, which is the
+     * first half of a capture (see ChallongeCapture).
+     *
+     * On the bracket's own host, subdomain included: the page asks its own
+     * host, and a browser asking `challonge.com` about a subdomain's bracket
+     * is refused rather than redirected. Only a browser that has the bracket
+     * open gets an answer at all.
+     */
+    public function bracketJsonUrl(): string
+    {
+        return $this->irisUrl('bracket');
+    }
+
+    /**
+     * Where the bracket page loads its group stage from, the second half of a
+     * capture. `{"groups":[]}` for a bracket that has none.
+     */
+    public function groupStageJsonUrl(): string
+    {
+        return $this->irisUrl('group_stage');
+    }
+
+    private function irisUrl(string $document): string
+    {
+        return sprintf('https://%s/api/iris/tournament/%s.json?url=%s&embed=1', $this->host(), $document, $this->slug);
+    }
+
+    /**
      * The subdomain is kept rather than resolved: `challonge.com/<slug>` does
      * redirect to the subdomain that owns it, but the 301 drops the query
      * string, so following it would silently cost us the standings.

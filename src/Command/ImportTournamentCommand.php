@@ -12,7 +12,6 @@ use App\Entity\Season;
 use App\Exception\ImportFileWriteException;
 use App\Exception\LedgerWriteException;
 use App\Repository\SeasonRepository;
-use App\Service\ChallongeFetcher;
 use App\Service\ChallongeSnapshotFiles;
 use App\Service\ChallongeSnapshotReader;
 use App\Service\PlacementListParser;
@@ -39,7 +38,6 @@ final class ImportTournamentCommand extends Command
         private readonly PlacementListParser $placementListParser,
         private readonly TeamListParser $teamListParser,
         private readonly SeasonRepository $seasonRepository,
-        private readonly ChallongeFetcher $challongeFetcher,
         private readonly ChallongeSnapshotReader $snapshotReader,
         private readonly ChallongeSnapshotFiles $snapshotFiles,
         private readonly ReplayTournamentImportService $replayImportService,
@@ -464,9 +462,17 @@ final class ImportTournamentCommand extends Command
         try {
             $url = ChallongeUrl::fromString($challongeUrl);
             $path = $snapshotPath ?? $this->snapshotFiles->pathFor($url->slug);
-            $snapshot = is_file($path)
-                ? $this->snapshotReader->readFile($path)
-                : $this->challongeFetcher->fetch($url);
+
+            /*
+             * A bracket can no longer be read from here — Challonge serves it to
+             * browsers only — so one that has not been captured is a step that
+             * was skipped, and the answer says which.
+             */
+            if (!is_file($path)) {
+                throw new \RuntimeException(sprintf('There is no snapshot of %s at %s. Capture the bracket in a browser and run app:fetch-challonge first.', $url->slug, $path));
+            }
+
+            $snapshot = $this->snapshotReader->readFile($path);
 
             if ($snapshot->slug !== $url->slug) {
                 throw new \RuntimeException(sprintf('Snapshot "%s" belongs to "%s", not "%s".', $path, $snapshot->slug, $url->slug));

@@ -1,0 +1,418 @@
+{
+  "requested_plotter": "SingleEliminationBracketPlotter",
+  "tournament": {
+    "id": 18169778,
+    "state": "complete",
+    "tournament_type": "single elimination",
+    "is_team": false,
+    "participants_per_match": 2
+  },
+  "rounds": [
+    {
+      "number": 1,
+      "title": "Semifinals",
+      "best_of": 1
+    },
+    {
+      "number": 2,
+      "title": "Finals",
+      "best_of": 1
+    }
+  ],
+  "third_place_match": {
+    "id": 903,
+    "tournament_id": 18169778,
+    "identifier": 3,
+    "raw_identifier": "3P",
+    "round": 0,
+    "state": "complete",
+    "underway_at": null,
+    "games": [
+      [
+        7,
+        5
+      ]
+    ],
+    "editable_by_user_ids": [],
+    "has_attachment": false,
+    "is_group_match": false,
+    "forfeited": null,
+    "station": null,
+    "queued_for_station": null,
+    "scheduled_time": null,
+    "shareable": false,
+    "has_chat": true,
+    "player1": {
+      "id": 22,
+      "seed": 2,
+      "display_name": "Sanya0207",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "player2": {
+      "id": 24,
+      "seed": 4,
+      "display_name": "giglio15 (invitation pending)",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "player1_prereq_identifier": null,
+    "player2_prereq_identifier": null,
+    "player1_is_prereq_match_loser": false,
+    "player2_is_prereq_match_loser": false,
+    "player1_placeholder_text": null,
+    "player2_placeholder_text": null,
+    "scores": [
+      7,
+      5
+    ],
+    "winner_id": 22,
+    "loser_id": 24,
+    "md5": "769e9037f679fb1bc154f5d83e9839b9"
+  },
+  "consolation_matches": [
+    {
+      "id": 903,
+      "tournament_id": 18169778,
+      "identifier": 3,
+      "raw_identifier": "3P",
+      "round": 0,
+      "state": "complete",
+      "underway_at": null,
+      "games": [
+        [
+          7,
+          5
+        ]
+      ],
+      "editable_by_user_ids": [],
+      "has_attachment": false,
+      "is_group_match": false,
+      "forfeited": null,
+      "station": null,
+      "queued_for_station": null,
+      "scheduled_time": null,
+      "shareable": false,
+      "has_chat": true,
+      "player1": {
+        "id": 22,
+        "seed": 2,
+        "display_name": "Sanya0207",
+        "portrait_url": null,
+        "participant_id": null,
+        "quick_added": false,
+        "team_members": null,
+        "active": true,
+        "misc": null,
+        "integration_uids": null
+      },
+      "player2": {
+        "id": 24,
+        "seed": 4,
+        "display_name": "giglio15 (invitation pending)",
+        "portrait_url": null,
+        "participant_id": null,
+        "quick_added": false,
+        "team_members": null,
+        "active": true,
+        "misc": null,
+        "integration_uids": null
+      },
+      "player1_prereq_identifier": null,
+      "player2_prereq_identifier": null,
+      "player1_is_prereq_match_loser": false,
+      "player2_is_prereq_match_loser": false,
+      "player1_placeholder_text": null,
+      "player2_placeholder_text": null,
+      "scores": [
+        7,
+        5
+      ],
+      "winner_id": 22,
+      "loser_id": 24,
+      "md5": "769e9037f679fb1bc154f5d83e9839b9"
+    }
+  ],
+  "matches_by_round": {
+    "1": [
+      {
+        "id": 901,
+        "tournament_id": 18169778,
+        "identifier": 1,
+        "raw_identifier": "A",
+        "round": 1,
+        "state": "complete",
+        "underway_at": null,
+        "games": [
+          [
+            7,
+            3
+          ]
+        ],
+        "editable_by_user_ids": [],
+        "has_attachment": false,
+        "is_group_match": false,
+        "forfeited": null,
+        "station": null,
+        "queued_for_station": null,
+        "scheduled_time": null,
+        "shareable": false,
+        "has_chat": true,
+        "player1_prereq_identifier": null,
+        "player2_prereq_identifier": null,
+        "player1_is_prereq_match_loser": false,
+        "player2_is_prereq_match_loser": false,
+        "player1_placeholder_text": null,
+        "player2_placeholder_text": null,
+        "scores": [
+          7,
+          3
+        ],
+        "winner_id": 21,
+        "loser_id": 24,
+        "md5": "769e9037f679fb1bc154f5d83e9839b9",
+        "player1_id": 21,
+        "player2_id": 24
+      },
+      {
+        "id": 902,
+        "tournament_id": 18169778,
+        "identifier": 2,
+        "raw_identifier": "B",
+        "round": 1,
+        "state": "complete",
+        "underway_at": null,
+        "games": [
+          [
+            5,
+            7
+          ]
+        ],
+        "editable_by_user_ids": [],
+        "has_attachment": false,
+        "is_group_match": false,
+        "forfeited": null,
+        "station": null,
+        "queued_for_station": null,
+        "scheduled_time": null,
+        "shareable": false,
+        "has_chat": true,
+        "player1_prereq_identifier": null,
+        "player2_prereq_identifier": null,
+        "player1_is_prereq_match_loser": false,
+        "player2_is_prereq_match_loser": false,
+        "player1_placeholder_text": null,
+        "player2_placeholder_text": null,
+        "scores": [
+          5,
+          7
+        ],
+        "winner_id": 23,
+        "loser_id": 22,
+        "md5": "769e9037f679fb1bc154f5d83e9839b9",
+        "player1_id": 22,
+        "player2_id": 23
+      }
+    ],
+    "2": [
+      {
+        "id": 904,
+        "tournament_id": 18169778,
+        "identifier": 4,
+        "raw_identifier": "D",
+        "round": 2,
+        "state": "complete",
+        "underway_at": null,
+        "games": [
+          [
+            7,
+            5
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            7,
+            6
+          ]
+        ],
+        "editable_by_user_ids": [],
+        "has_attachment": false,
+        "is_group_match": false,
+        "forfeited": null,
+        "station": null,
+        "queued_for_station": null,
+        "scheduled_time": null,
+        "shareable": false,
+        "has_chat": true,
+        "player1_prereq_identifier": null,
+        "player2_prereq_identifier": null,
+        "player1_is_prereq_match_loser": false,
+        "player2_is_prereq_match_loser": false,
+        "player1_placeholder_text": null,
+        "player2_placeholder_text": null,
+        "scores": [
+          2,
+          1
+        ],
+        "winner_id": 21,
+        "loser_id": 23,
+        "md5": "769e9037f679fb1bc154f5d83e9839b9",
+        "player1_id": 21,
+        "player2_id": 23
+      }
+    ]
+  },
+  "participants": {
+    "21": {
+      "id": 21,
+      "seed": 1,
+      "display_name": "Obelix",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "24": {
+      "id": 24,
+      "seed": 4,
+      "display_name": "giglio15 (invitation pending)",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "22": {
+      "id": 22,
+      "seed": 2,
+      "display_name": "Sanya0207",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "23": {
+      "id": 23,
+      "seed": 3,
+      "display_name": "Guy \"The {Bracket}\" \\o/",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    }
+  },
+  "module_standings": {
+    "kind": "elimination",
+    "rows": [
+      {
+        "participant_id": 21,
+        "name": "Obelix",
+        "active": true,
+        "user": {
+          "username": "Obelix",
+          "url": "https://challonge.com/users/obelix",
+          "avatar_url": null,
+          "same_name": false
+        },
+        "members": null,
+        "rank": 1,
+        "advance": null,
+        "trend": [
+          {
+            "result": "W",
+            "match_id": 901
+          },
+          {
+            "result": "W",
+            "match_id": 904
+          }
+        ]
+      },
+      {
+        "participant_id": 23,
+        "name": "Guy \"The {Bracket}\" \\o/",
+        "active": true,
+        "user": null,
+        "members": null,
+        "rank": 2,
+        "advance": null,
+        "trend": [
+          {
+            "result": "W",
+            "match_id": 902
+          },
+          {
+            "result": "W",
+            "match_id": 904
+          }
+        ]
+      },
+      {
+        "participant_id": 22,
+        "name": "Sanya0207",
+        "active": true,
+        "user": {
+          "username": "Sanya0207",
+          "url": "https://challonge.com/users/sanya0207",
+          "avatar_url": null,
+          "same_name": false
+        },
+        "members": null,
+        "rank": 3,
+        "advance": null,
+        "trend": [
+          {
+            "result": "W",
+            "match_id": 902
+          },
+          {
+            "result": "W",
+            "match_id": 903
+          }
+        ]
+      },
+      {
+        "participant_id": 24,
+        "name": "giglio15 (invitation pending)",
+        "active": true,
+        "user": null,
+        "members": null,
+        "rank": 4,
+        "advance": null,
+        "trend": [
+          {
+            "result": "W",
+            "match_id": 901
+          },
+          {
+            "result": "W",
+            "match_id": 903
+          }
+        ]
+      }
+    ]
+  }
+}

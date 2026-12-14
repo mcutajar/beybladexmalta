@@ -23,7 +23,7 @@ use App\Service\BracketDraftStore;
 use App\Service\BracketImportResult;
 use App\Service\BracketImportService;
 use App\Service\BracketPreviewer;
-use App\Service\ChallongeFetcher;
+use App\Service\ChallongeCaptureReader;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -56,7 +56,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class AdminBracketImportController extends AbstractController
 {
     public function __construct(
-        private readonly ChallongeFetcher $fetcher,
+        private readonly ChallongeCaptureReader $captures,
         private readonly BracketPreviewer $previewer,
         private readonly BracketImportService $imports,
         private readonly BracketDraftStore $drafts,
@@ -113,10 +113,10 @@ final class AdminBracketImportController extends AbstractController
         }
 
         try {
-            $snapshot = $this->fetcher->fetch($url);
+            $snapshot = $this->captures->read($url, $data->bracketJson, $data->groupStageJson);
         } catch (ChallongeFetchException $exception) {
-            $this->logger->error('A bracket could not be fetched for preview.', [
-                'url' => $url->moduleUrl(),
+            $this->logger->error('A bracket capture could not be read for preview.', [
+                'url' => $url->bracketUrl(),
                 'exception' => $exception,
             ]);
 
@@ -152,7 +152,7 @@ final class AdminBracketImportController extends AbstractController
         $draft = $this->drafts->recall(is_string($submitted['slug'] ?? null) ? $submitted['slug'] : '');
 
         if (null === $draft) {
-            return $this->refuse('That bracket is no longer in front of you. Nothing was written — paste the URL and fetch it again.');
+            return $this->refuse('That bracket is no longer in front of you. Nothing was written — paste the URL and the capture again.');
         }
 
         $answers = $this->answersIn($request);

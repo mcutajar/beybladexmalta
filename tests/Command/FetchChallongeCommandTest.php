@@ -5,41 +5,41 @@ declare(strict_types=1);
 namespace App\Tests\Command;
 
 use App\Dto\ChallongeSnapshot;
+use App\Tests\Support\ChallongeCaptures;
 use App\Tests\Support\ConsoleTestCase;
-use App\Tests\Support\FakeChallonge;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * Drives the fetch end to end against the fixture Challonge in
- * config/services_test.yaml, so the real fetcher, parser and writer all run
- * and nothing reaches the network.
+ * Drives the capture end to end from the documents in
+ * tests/Fixtures/challonge/captures/, so the real smoke check, reader and
+ * writer all run.
  */
 final class FetchChallongeCommandTest extends ConsoleTestCase
 {
     public function testItCapturesABracket(): void
     {
-        $tester = $this->fetch(FakeChallonge::SLUG);
+        $tester = $this->fetch(ChallongeCaptures::SLUG);
 
         self::assertCommandExited($tester, Command::SUCCESS);
         self::assertCommandSaid($tester, 'Captured fixture1');
         self::assertCommandSaid($tester, '7 matches across 2 stages');
-        self::assertFileExists($this->snapshotPath(FakeChallonge::SLUG));
+        self::assertFileExists($this->snapshotPath(ChallongeCaptures::SLUG));
     }
 
     public function testTheSnapshotHoldsTheBracketAndWhereItCameFrom(): void
     {
-        $this->fetch(FakeChallonge::SLUG);
+        $this->fetch(ChallongeCaptures::SLUG);
 
         $snapshot = json_decode(
-            (string) file_get_contents($this->snapshotPath(FakeChallonge::SLUG)),
+            (string) file_get_contents($this->snapshotPath(ChallongeCaptures::SLUG)),
             true,
             flags: \JSON_THROW_ON_ERROR,
         );
 
         self::assertIsArray($snapshot);
         self::assertSame('fixture1', $snapshot['slug']);
-        self::assertSame('https://challonge.com/fixture1/module?show_standings=1', $snapshot['source_url']);
+        self::assertSame('https://challonge.com/fixture1', $snapshot['source_url']);
         self::assertSame(ChallongeSnapshot::VERSION, $snapshot['version']);
         self::assertSame(
             ['id' => 18169778, 'type' => 'single elimination', 'state' => 'complete', 'is_team' => false],
@@ -50,12 +50,12 @@ final class FetchChallongeCommandTest extends ConsoleTestCase
     }
 
     /**
-     * The whole point of the snapshot is that a replay never fetches, so the
-     * fetch itself is not a replayable step and writes no ledger line.
+     * The whole point of the snapshot is that a replay never reads Challonge,
+     * so the capture itself is not a replayable step and writes no ledger line.
      */
     public function testItWritesNoLedgerLine(): void
     {
-        $tester = $this->fetch(FakeChallonge::SLUG);
+        $tester = $this->fetch(ChallongeCaptures::SLUG);
 
         self::assertCommandExited($tester, Command::SUCCESS);
         self::assertLedgerIsEmpty();
@@ -67,77 +67,85 @@ final class FetchChallongeCommandTest extends ConsoleTestCase
      */
     public function testTheSnapshotHoldsNoneOfTheNoise(): void
     {
-        $this->fetch(FakeChallonge::SLUG);
+        $this->fetch(ChallongeCaptures::SLUG);
 
-        $written = (string) file_get_contents($this->snapshotPath(FakeChallonge::SLUG));
+        $written = (string) file_get_contents($this->snapshotPath(ChallongeCaptures::SLUG));
 
-        foreach (['portrait_url', 'md5', 'has_chat', 'quick_added', 'scorecard_html', 'underway_at'] as $noise) {
+        foreach (['portrait_url', 'md5', 'has_chat', 'quick_added', 'scorecard_html', 'underway_at', 'avatar_url', 'requested_plotter', 'trend'] as $noise) {
             self::assertStringNotContainsString($noise, $written);
         }
     }
 
     public function testItSaysWhenItIsReplacingAnEarlierCapture(): void
     {
-        $this->fetch(FakeChallonge::SLUG);
+        $this->fetch(ChallongeCaptures::SLUG);
 
-        self::assertCommandSaid($this->fetch(FakeChallonge::SLUG), 'Refreshed fixture1');
+        self::assertCommandSaid($this->fetch(ChallongeCaptures::SLUG), 'Refreshed fixture1');
     }
 
     public function testItTakesTheInviteLinkShapeToo(): void
     {
-        $tester = $this->executeCommand(['url' => 'https://challonge.com/vi/fixture1']);
+        $tester = $this->executeCommand(['url' => 'https://challonge.com/vi/fixture1', ...ChallongeCaptures::options()]);
 
         self::assertCommandExited($tester, Command::SUCCESS);
-        self::assertFileExists($this->snapshotPath(FakeChallonge::SLUG));
+        self::assertFileExists($this->snapshotPath(ChallongeCaptures::SLUG));
     }
 
     /**
-     * The smoke check runs before anything is parsed or written, so a page
-     * that cannot be ranked is refused rather than captured and found wanting
-     * later. `app:challonge-smoke` is how such a page is looked at.
+     * The smoke check runs before anything is parsed or written, so a capture
+     * that cannot be ranked is refused rather than written and found wanting
+     * later. `app:challonge-smoke` is how such a capture is looked at.
      */
     public function testABracketThatCarriedNoStandingsIsRefused(): void
     {
-        $tester = $this->fetch(FakeChallonge::SLUG_WITHOUT_STANDINGS);
+        $tester = $this->fetch(ChallongeCaptures::SLUG_WITHOUT_STANDINGS);
 
         self::assertCommandExited($tester, Command::FAILURE);
-        self::assertCommandSaid($tester, 'Expected a standings table for the stage that orders the event');
-        self::assertFileDoesNotExist($this->snapshotPath(FakeChallonge::SLUG_WITHOUT_STANDINGS));
+        self::assertCommandSaid($tester, 'Expected standings for the stage that orders the event');
+        self::assertFileDoesNotExist($this->snapshotPath(ChallongeCaptures::SLUG_WITHOUT_STANDINGS));
     }
 
     public function testItRejectsSomethingThatIsNotABracketUrl(): void
     {
-        $tester = $this->executeCommand(['url' => 'https://example.com/9yuqg2pi']);
+        $tester = $this->executeCommand(['url' => 'https://example.com/9yuqg2pi', ...ChallongeCaptures::options()]);
 
         self::assertCommandExited($tester, Command::INVALID);
         self::assertCommandSaid($tester, 'is not a Challonge URL');
     }
 
-    public function testABouncedRequestLeavesNoSnapshot(): void
+    /**
+     * The likeliest mistake: the document opened before the bracket was, so
+     * Cloudflare's page was saved instead of the JSON.
+     */
+    public function testACloudflarePageLeavesNoSnapshot(): void
     {
-        $tester = $this->fetch(FakeChallonge::BOUNCED_SLUG);
+        $page = $this->temporaryFile(ChallongeCaptures::CLOUDFLARE_PAGE);
+
+        $tester = $this->executeCommand([
+            'url' => 'https://challonge.com/'.ChallongeCaptures::SLUG,
+            '--bracket' => $page,
+            '--group-stage' => ChallongeCaptures::groupStagePath(),
+        ]);
 
         self::assertCommandExited($tester, Command::FAILURE);
-        self::assertCommandSaid($tester, 'answered 403, expected 200.');
-        self::assertFileDoesNotExist($this->snapshotPath(FakeChallonge::BOUNCED_SLUG));
+        self::assertCommandSaid($tester, 'Cloudflare');
+        self::assertFileDoesNotExist($this->snapshotPath(ChallongeCaptures::SLUG));
     }
 
-    public function testAnUnreachableChallongeLeavesNoSnapshot(): void
+    /**
+     * Both documents, every time: leaving out the group stage would leave a
+     * Swiss stage out of the snapshot without a word.
+     */
+    public function testItWillNotCaptureHalfABracket(): void
     {
-        $tester = $this->fetch(FakeChallonge::UNREACHABLE_SLUG);
+        $tester = $this->executeCommand([
+            'url' => 'https://challonge.com/'.ChallongeCaptures::SLUG,
+            '--bracket' => ChallongeCaptures::bracketPath(),
+        ]);
 
         self::assertCommandExited($tester, Command::FAILURE);
-        self::assertCommandSaid($tester, 'Could not reach');
-        self::assertFileDoesNotExist($this->snapshotPath(FakeChallonge::UNREACHABLE_SLUG));
-    }
-
-    public function testABracketThatIsGoneLeavesNoSnapshot(): void
-    {
-        $tester = $this->fetch(FakeChallonge::UNKNOWN_SLUG);
-
-        self::assertCommandExited($tester, Command::FAILURE);
-        self::assertCommandSaid($tester, 'answered 404, expected 200.');
-        self::assertFileDoesNotExist($this->snapshotPath(FakeChallonge::UNKNOWN_SLUG));
+        self::assertCommandSaid($tester, 'Pass --group-stage');
+        self::assertFileDoesNotExist($this->snapshotPath(ChallongeCaptures::SLUG));
     }
 
     #[\Override]
@@ -160,14 +168,26 @@ final class FetchChallongeCommandTest extends ConsoleTestCase
             ...array_map(
                 $this->snapshotPath(...),
                 [
-                    FakeChallonge::SLUG,
-                    FakeChallonge::SLUG_WITHOUT_STANDINGS,
-                    FakeChallonge::BOUNCED_SLUG,
-                    FakeChallonge::UNREACHABLE_SLUG,
-                    FakeChallonge::UNKNOWN_SLUG,
+                    ChallongeCaptures::SLUG,
+                    ChallongeCaptures::SLUG_WITHOUT_STANDINGS,
                 ],
             ),
+            ...$this->temporaryFiles,
         ];
+    }
+
+    /**
+     * @var list<string>
+     */
+    private array $temporaryFiles = [];
+
+    private function temporaryFile(string $contents): string
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'capture');
+        file_put_contents($path, $contents);
+        $this->temporaryFiles[] = $path;
+
+        return $path;
     }
 
     private function snapshotPath(string $slug): string
@@ -177,6 +197,6 @@ final class FetchChallongeCommandTest extends ConsoleTestCase
 
     private function fetch(string $slug): CommandTester
     {
-        return $this->executeCommand(['url' => 'https://challonge.com/'.$slug]);
+        return $this->executeCommand(['url' => 'https://challonge.com/'.$slug, ...ChallongeCaptures::options($slug)]);
     }
 }

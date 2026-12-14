@@ -25,6 +25,14 @@ use App\Dto\SnapshotDifference;
  * A subtree that exists on one side only is reported once, at the point it
  * appears, rather than descended into. A stage the bracket has gained is one
  * line, not four hundred.
+ *
+ * A snapshot taken from the old `/module` page and one made from a browser
+ * capture state the standings in two vocabularies — the headers a rendered
+ * table printed against the keys of the JSON behind it — so comparing them row
+ * by row would report every statistic of every row as changed. Across routes
+ * the standings and the source URL are left out, and everything that is the
+ * same fact either way — the tournament, the stages, every round, entrant and
+ * match — is still compared.
  */
 class ChallongeSnapshotDiffer
 {
@@ -32,6 +40,12 @@ class ChallongeSnapshotDiffer
      * The one field a fetch always rewrites, and the reason this class exists.
      */
     private const string FETCHED_AT = 'fetched_at';
+
+    private const string SOURCE_URL = 'source_url';
+
+    private const string STAGES = 'stages';
+
+    private const string STANDINGS = 'standings';
 
     /**
      * How much of a value to print before it stops being readable.
@@ -53,19 +67,38 @@ class ChallongeSnapshotDiffer
     {
         $differences = [];
 
-        $this->walk('', $this->comparable($stored), $this->comparable($fetched), $differences);
+        $sameRoute = $this->comparesStandings($stored, $fetched);
+
+        $this->walk('', $this->comparable($stored, $sameRoute), $this->comparable($fetched, $sameRoute), $differences);
 
         return $differences;
     }
 
     /**
+     * Whether the two were read the same way, and so state their standings in
+     * the same vocabulary.
+     */
+    public function comparesStandings(ChallongeSnapshot $stored, ChallongeSnapshot $fetched): bool
+    {
+        return $stored->isFromTheModulePage() === $fetched->isFromTheModulePage();
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private function comparable(ChallongeSnapshot $snapshot): array
+    private function comparable(ChallongeSnapshot $snapshot, bool $withStandings): array
     {
         $fields = $snapshot->toArray();
 
         unset($fields[self::FETCHED_AT]);
+
+        if (!$withStandings) {
+            unset($fields[self::SOURCE_URL]);
+
+            foreach ($fields[self::STAGES] as $position => $stage) {
+                unset($fields[self::STAGES][$position][self::STANDINGS]);
+            }
+        }
 
         return $fields;
     }

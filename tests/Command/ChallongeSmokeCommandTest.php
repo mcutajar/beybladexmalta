@@ -4,40 +4,38 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
+use App\Tests\Support\ChallongeCaptures;
 use App\Tests\Support\ConsoleTestCase;
-use App\Tests\Support\FakeChallonge;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * The smoke check as somebody runs it: against the fixture Challonge in
- * config/services_test.yaml, and against a page on disk.
- *
- * Nothing here reaches the network, which is the point — a change to the
- * parser that broke an import is caught by CI rather than by an event.
+ * The smoke check as somebody runs it: against a browser capture saved on
+ * disk, which is the only way a bracket reaches the app.
  */
 final class ChallongeSmokeCommandTest extends ConsoleTestCase
 {
-    public function testAGoodBracketPassesEveryExpectation(): void
+    public function testAGoodCapturePassesEveryExpectation(): void
     {
-        $tester = $this->executeCommand(['url' => 'https://challonge.com/'.FakeChallonge::SLUG]);
+        $tester = $this->check();
 
         self::assertCommandExited($tester, Command::SUCCESS);
         self::assertCommandSaid($tester, 'still reads the way the importer expects');
-        self::assertCommandSaid($tester, 'a tournament store that decodes as JSON');
-        self::assertCommandSaid($tester, 'a standings table for the stage that orders the event');
+        self::assertCommandSaid($tester, 'a bracket.json that decodes as a JSON object');
+        self::assertCommandSaid($tester, 'standings for the stage that orders the event');
     }
 
     /**
      * The whole checklist, not just the verdict: on the day this fails, the
      * expectations either side of the failure are what say how much of the
-     * page is still the page we knew.
+     * capture is still the shape we knew.
      */
     public function testItListsEveryExpectationItChecked(): void
     {
-        $tester = $this->executeCommand(['url' => 'https://challonge.com/'.FakeChallonge::SLUG]);
+        $tester = $this->check();
 
         foreach ([
-            'an HTML page',
+            'a group_stage.json that decodes as a JSON object listing its groups',
             'a tournament with an id and a format',
             'at least one round',
             'at least one match',
@@ -47,66 +45,57 @@ final class ChallongeSmokeCommandTest extends ConsoleTestCase
         }
     }
 
-    public function testABracketThatRendersNoStandingsFails(): void
+    public function testACaptureWithNoStandingsFails(): void
     {
-        $tester = $this->executeCommand(['url' => 'https://challonge.com/'.FakeChallonge::SLUG_WITHOUT_STANDINGS]);
+        $tester = $this->check(ChallongeCaptures::SLUG_WITHOUT_STANDINGS);
 
         self::assertCommandExited($tester, Command::FAILURE);
-        self::assertCommandSaid($tester, 'Expected a standings table for the stage that orders the event');
-    }
-
-    public function testItChecksAPageAlreadyOnDisk(): void
-    {
-        $tester = $this->executeCommand(['--file' => $this->fixturePath('module-page.html')]);
-
-        self::assertCommandExited($tester, Command::SUCCESS);
-        self::assertCommandSaid($tester, 'still reads the way the importer expects');
-    }
-
-    public function testItSaysSoWhenThereIsNoPageAtThePathItWasGiven(): void
-    {
-        $tester = $this->executeCommand(['--file' => $this->fixturePath('no-such-page.html')]);
-
-        self::assertCommandExited($tester, Command::INVALID);
-        self::assertCommandSaid($tester, 'There is no readable page at');
+        self::assertCommandSaid($tester, 'Expected standings for the stage that orders the event');
     }
 
     /**
-     * The form the scheduled run takes. It names its own bracket so that the
-     * cron entry is the command and nothing else.
+     * A missing option is answered with the address the document is saved
+     * from, for the bracket in hand, because that is the next question.
      */
-    public function testWithNoUrlItChecksAKnownBracket(): void
+    public function testItSaysWhereAMissingDocumentIsSavedFrom(): void
     {
-        $tester = $this->executeCommand([]);
+        $tester = $this->executeCommand([
+            'url' => 'https://challonge.com/'.ChallongeCaptures::SLUG,
+            '--bracket' => ChallongeCaptures::bracketPath(),
+        ]);
 
-        self::assertCommandSaid($tester, 'Reading https://challonge.com/nppk0890/module?show_standings=1');
+        self::assertCommandExited($tester, Command::INVALID);
+        self::assertCommandSaid($tester, 'Pass --group-stage with the group_stage.json a browser saved from https://challonge.com/api/iris/tournament/group_stage.json?url=fixture1&embed=1.');
+    }
+
+    public function testItSaysSoWhenThereIsNoFileAtThePathItWasGiven(): void
+    {
+        $tester = $this->executeCommand([
+            'url' => 'https://challonge.com/'.ChallongeCaptures::SLUG,
+            '--bracket' => ChallongeCaptures::bracketPath().'.missing',
+            '--group-stage' => ChallongeCaptures::groupStagePath(),
+        ]);
+
+        self::assertCommandExited($tester, Command::INVALID);
+        self::assertCommandSaid($tester, 'There is no readable bracket.json at');
     }
 
     public function testItRejectsSomethingThatIsNotABracketUrl(): void
     {
-        $tester = $this->executeCommand(['url' => 'https://example.com/9yuqg2pi']);
+        $tester = $this->executeCommand(['url' => 'https://example.com/9yuqg2pi', ...ChallongeCaptures::options()]);
 
         self::assertCommandExited($tester, Command::INVALID);
         self::assertCommandSaid($tester, 'is not a Challonge URL');
     }
 
-    public function testAnUnreachableChallongeIsReportedAsSuch(): void
-    {
-        $tester = $this->executeCommand(['url' => 'https://challonge.com/'.FakeChallonge::UNREACHABLE_SLUG]);
-
-        self::assertCommandExited($tester, Command::FAILURE);
-        self::assertCommandSaid($tester, 'Could not reach');
-    }
-
     /**
-     * Reading a page must not write one. The check runs on a schedule and in
-     * front of an import, and neither wants a snapshot as a side effect.
+     * Checking a capture must not write one.
      */
     public function testItCapturesNothing(): void
     {
-        $this->executeCommand(['url' => 'https://challonge.com/'.FakeChallonge::SLUG]);
+        $this->check();
 
-        self::assertFileDoesNotExist(sprintf('%s/var/data/challonge/%s.json', self::projectDir(), FakeChallonge::SLUG));
+        self::assertFileDoesNotExist(sprintf('%s/var/data/challonge/%s.json', self::projectDir(), ChallongeCaptures::SLUG));
         self::assertLedgerIsEmpty();
     }
 
@@ -116,8 +105,8 @@ final class ChallongeSmokeCommandTest extends ConsoleTestCase
         return 'app:challonge-smoke';
     }
 
-    private function fixturePath(string $file): string
+    private function check(string $slug = ChallongeCaptures::SLUG): CommandTester
     {
-        return sprintf('%s/tests/Fixtures/challonge/%s', self::projectDir(), $file);
+        return $this->executeCommand(['url' => 'https://challonge.com/'.$slug, ...ChallongeCaptures::options($slug)]);
     }
 }

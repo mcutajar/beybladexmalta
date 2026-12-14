@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Dto\ChallongeCapture;
 use App\Dto\ChallongeMatch;
 use App\Dto\ChallongeParticipant;
 use App\Dto\ChallongeRound;
@@ -14,22 +15,30 @@ use App\Dto\ChallongeUrl;
 use App\Exception\ChallongeFetchException;
 
 /**
- * Flattens Challonge's tournament store into the snapshot we keep.
+ * Flattens a browser capture of a bracket into the snapshot we keep.
  *
- * Challonge nests a bracket three different ways. A Swiss event with a top cut
- * puts the Swiss rounds in `groups[0]` and the cut at the top level; a
- * Swiss-only or round-robin event puts everything at the top level and has no
- * groups at all. Here all three become a list of stages in the order they were
- * played, and everything that is only there for the embed — portrait URLs,
- * checksums, chat and station flags, and the fields that are null in every
- * match of every bracket — is left behind.
+ * Challonge splits a bracket across the capture's two documents. A Swiss event
+ * with a top cut puts the Swiss rounds in `group_stage.json`'s `groups[0]` and
+ * the cut at the top of `bracket.json`; a Swiss-only or round-robin event puts
+ * everything in `bracket.json` and has no groups at all. Here both become a
+ * list of stages in the order they were played, and everything that is only
+ * there for the page — portrait URLs, checksums, chat and station flags, and
+ * the fields that are null in every match of every bracket — is left behind.
+ *
+ * The documents are the `/module` page's old tournament store under a new
+ * address, and the snapshot they produce is the same one: the corpus of
+ * captured brackets was re-read through this route when it was introduced and
+ * every match, entrant, round and rank came out as it had been stored. What
+ * differs is that a match names its players by id and the players sit in one
+ * `participants` map, and that the standings arrive as JSON rather than as a
+ * rendered table (see ChallongeStandingsReader).
  */
 class ChallongeStoreNormaliser
 {
     private readonly ChallongeFields $fields;
 
     public function __construct(
-        private ChallongeStandingsParser $standingsParser,
+        private ChallongeStandingsReader $standingsReader,
     ) {
         /*
          * Nothing in the store is guaranteed, so every read out of it goes
@@ -38,21 +47,16 @@ class ChallongeStoreNormaliser
          */
         $this->fields = new ChallongeFields(
             'Challonge field',
-            static fn (string $problem): \Throwable => new ChallongeFetchException($problem.' The module payload has changed shape.'),
+            static fn (string $problem): \Throwable => new ChallongeFetchException($problem.' The bracket payload has changed shape.'),
         );
     }
 
-    /**
-     * @param array<string, mixed> $store             the decoded `TournamentStore` object
-     * @param ?string              $bodyScorecardHtml the standings table rendered into the page body, which
-     *                                                is the final stage's when the bracket has two
-     */
     public function normalise(
-        array $store,
-        ?string $bodyScorecardHtml,
+        ChallongeCapture $capture,
         ChallongeUrl $url,
         \DateTimeImmutable $fetchedAt,
     ): ChallongeSnapshot {
+        $store = $capture->bracket;
         $tournament = $this->fields->arrayAt($store, 'tournament');
 
         $id = $this->fields->intAt($tournament, 'id');
@@ -62,7 +66,7 @@ class ChallongeStoreNormaliser
             throw new ChallongeFetchException('The tournament store carries no tournament id or type.');
         }
 
-        $groups = $this->fields->arrayListAt($store, 'groups');
+        $groups = $this->fields->arrayListAt($capture->groupStage, 'groups');
 
         $stages = [];
 
@@ -71,20 +75,27 @@ class ChallongeStoreNormaliser
                 collection: $group,
                 kind: ChallongeStageKind::Group,
                 fallbackFormat: $type,
-                scorecardHtml: $this->fields->nonEmptyStringAt($group, 'scorecard_html'),
+                standings: $this->fields->arrayAt($group, 'standings'),
             );
         }
 
+        /*
+         * The top level carries `module_standings` — the table the old module
+         * page rendered into its body — and, for a Swiss or round-robin
+         * bracket, `standings` as well, which hold the same rows. The module's
+         * are the ones every snapshot so far was transcribed from, and the
+         * only ones an elimination stage has.
+         */
         $stages[] = $this->stage(
             collection: $store,
             kind: [] === $groups ? ChallongeStageKind::Single : ChallongeStageKind::Final,
             fallbackFormat: $type,
-            scorecardHtml: $bodyScorecardHtml,
+            standings: $this->fields->arrayAt($store, 'module_standings'),
         );
 
         return new ChallongeSnapshot(
             slug: $url->slug,
-            sourceUrl: $url->moduleUrl(),
+            sourceUrl: $url->bracketUrl(),
             fetchedAt: $fetchedAt,
             tournamentId: $id,
             tournamentType: $type,
@@ -95,24 +106,26 @@ class ChallongeStoreNormaliser
     }
 
     /**
-     * @param array<string, mixed> $collection either the store itself or one of its groups
+     * @param array<string, mixed> $collection either `bracket.json` itself or one of its groups
+     * @param array<string, mixed> $standings  the stage's standings object, empty when it has none
      */
     private function stage(
         array $collection,
         ChallongeStageKind $kind,
         string $fallbackFormat,
-        ?string $scorecardHtml,
+        array $standings,
     ): ChallongeStage {
         $rawMatches = $this->rawMatches($collection);
+        $entrants = $this->fields->arrayAt($collection, 'participants');
 
         return new ChallongeStage(
             kind: $kind,
             name: $this->fields->nonEmptyStringAt($collection, 'name'),
             format: $this->fields->nonEmptyStringAt($this->fields->arrayAt($collection, 'tournament'), 'tournament_type') ?? $fallbackFormat,
             rounds: $this->rounds($collection),
-            participants: $this->participants($rawMatches),
-            matches: $this->matches($rawMatches),
-            standings: $this->standingsParser->parse($scorecardHtml),
+            participants: $this->participants($rawMatches, $entrants),
+            matches: $this->matches($rawMatches, $entrants),
+            standings: $this->standingsReader->read($standings),
         );
     }
 
@@ -193,21 +206,23 @@ class ChallongeStoreNormaliser
 
     /**
      * @param list<array{array<string, mixed>, bool}> $rawMatches
+     * @param array<array-key, mixed>                 $entrants   the stage's `participants` map, keyed by id
      *
      * @return list<ChallongeMatch>
      */
-    private function matches(array $rawMatches): array
+    private function matches(array $rawMatches, array $entrants): array
     {
         return array_map(
-            fn (array $raw): ChallongeMatch => $this->match($raw[0], consolation: $raw[1]),
+            fn (array $raw): ChallongeMatch => $this->match($raw[0], $entrants, consolation: $raw[1]),
             $rawMatches,
         );
     }
 
     /**
-     * @param array<string, mixed> $match
+     * @param array<string, mixed>    $match
+     * @param array<array-key, mixed> $entrants
      */
-    private function match(array $match, bool $consolation): ChallongeMatch
+    private function match(array $match, array $entrants, bool $consolation): ChallongeMatch
     {
         $id = $this->fields->intAt($match, 'id');
 
@@ -220,8 +235,8 @@ class ChallongeStoreNormaliser
             round: $this->fields->intAt($match, 'round') ?? 0,
             identifier: $this->fields->nonEmptyStringAt($match, 'raw_identifier'),
             state: $this->fields->nonEmptyStringAt($match, 'state') ?? 'unknown',
-            player1Id: $this->fields->intAt($this->fields->arrayAt($match, 'player1'), 'id'),
-            player2Id: $this->fields->intAt($this->fields->arrayAt($match, 'player2'), 'id'),
+            player1Id: $this->fields->intAt($this->player($match, 'player1', $entrants), 'id'),
+            player2Id: $this->fields->intAt($this->player($match, 'player2', $entrants), 'id'),
             games: $this->games($match),
             score: $this->fields->integersIn($this->fields->arrayAt($match, 'scores'), 'scores'),
             winnerId: $this->fields->intAt($match, 'winner_id'),
@@ -248,21 +263,25 @@ class ChallongeStoreNormaliser
     }
 
     /**
-     * Every entrant this stage saw, in seeded order. They are collected from
-     * the matches because the store lists them nowhere else, and they are kept
-     * per stage because the group and final stages use disjoint id spaces.
+     * Every entrant this stage saw play, in seeded order. They are kept per
+     * stage because the group and final stages use disjoint id spaces.
+     *
+     * Collected from the matches rather than copied from the `participants`
+     * map, which is what the snapshot has always held: an entrant who never
+     * played a match is not in the bracket's record of who played whom.
      *
      * @param list<array{array<string, mixed>, bool}> $rawMatches
+     * @param array<array-key, mixed>                 $entrants   the stage's `participants` map, keyed by id
      *
      * @return list<ChallongeParticipant>
      */
-    private function participants(array $rawMatches): array
+    private function participants(array $rawMatches, array $entrants): array
     {
         $participants = [];
 
-        foreach ($rawMatches as [$match, $consolation]) {
+        foreach ($rawMatches as [$match]) {
             foreach (['player1', 'player2'] as $side) {
-                $player = $this->fields->arrayAt($match, $side);
+                $player = $this->player($match, $side, $entrants);
 
                 $id = $this->fields->intAt($player, 'id');
                 $name = $this->fields->nonEmptyStringAt($player, 'display_name');
@@ -288,5 +307,47 @@ class ChallongeStoreNormaliser
         );
 
         return $participants;
+    }
+
+    /**
+     * One side of a match, whole.
+     *
+     * A match in `matches_by_round` names its players by id (`player1_id`)
+     * and the stage lists them once in `participants`; the third-place
+     * playoff and the consolation matches still carry the player object
+     * itself. Both are read here, so nothing below has to know which a match
+     * was. An id the map does not hold is kept as a bare id rather than
+     * dropped, so the match still says who played in it.
+     *
+     * @param array<string, mixed>    $match
+     * @param array<array-key, mixed> $entrants
+     *
+     * @return array<string, mixed>
+     */
+    private function player(array $match, string $side, array $entrants): array
+    {
+        $embedded = $this->fields->arrayAt($match, $side);
+
+        if ([] !== $embedded) {
+            return $embedded;
+        }
+
+        $id = $this->fields->intAt($match, $side.'_id');
+
+        if (null === $id) {
+            return [];
+        }
+
+        $entrant = $entrants[$id] ?? null;
+
+        if (null === $entrant) {
+            return ['id' => $id];
+        }
+
+        if (!is_array($entrant)) {
+            throw $this->fields->refuse(sprintf('The participant %d is %s rather than an object.', $id, get_debug_type($entrant)));
+        }
+
+        return $entrant;
     }
 }
