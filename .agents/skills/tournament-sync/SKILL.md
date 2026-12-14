@@ -61,6 +61,7 @@ rules one out, with the reason:
 | --- | --- |
 | `iivmiguq` | Gamebreaker 27 Jun 2026: two entrants, a test bracket. `wc0vkczl` is that evening's event. |
 | `aczzj5y5` | GamesPlus 29 Nov 2026: left in the group stage; `wqta78ol` is that evening's event. |
+| `fs943zb4` | Gamebreaker 5 Dec 2026: left in the group stage; `p6hf8v1m` is that evening's event. |
 
 **Kids' events** (GamesPlus "Kids" / "Under 12", Swiss, usually the day before
 the Sunday event) have never been imported. Ask the user before importing one;
