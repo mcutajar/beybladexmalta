@@ -32,12 +32,41 @@
         <div class="space-y-1">
             <twig:SectionHeading title="From a Challonge bracket" size="sm" />
             <p class="text-xs text-ink-faint">
-                Fetches the bracket and shows you everything it holds. Nothing is written until you confirm on the next screen.
+                Reads the bracket and shows you everything it holds. Nothing is written until you confirm on the next screen.
             </p>
         </div>
 
         <twig:Field label="Bracket URL" hint="Any shape Challonge hands out — a plain link, a subdomain, or a /vi/ invite.">
             {{ form_widget(bracket_form.challongeUrl) }}
+        </twig:Field>
+
+        {#
+            Challonge serves a bracket's matches to browsers only, so the person
+            importing brings them: open the bracket, then the two documents it
+            loads, and paste each one. The addresses are spelled with a
+            placeholder rather than built from the URL above, because building
+            them would take a script and this page's one script may not be
+            load-bearing.
+        #}
+        <twig:Disclosure summary="How to capture the bracket" icon="📋" compact>
+            <ol class="list-decimal space-y-2 pl-5 text-xs text-ink-muted">
+                <li>Open the bracket on Challonge in this browser, and wait for it to load.</li>
+                <li>
+                    In the same browser, open
+                    <code class="break-all font-mono text-ink">challonge.com/api/iris/tournament/bracket.json?url=<em>SLUG</em>&amp;embed=1</code>,
+                    with the bracket's code in place of <em>SLUG</em>. Copy everything it shows into the first box.
+                </li>
+                <li>Do the same with <code class="break-all font-mono text-ink">group_stage.json</code> in place of <code class="font-mono text-ink">bracket.json</code>, into the second box.</li>
+                <li>A bracket on a subdomain — <code class="font-mono text-ink">club.challonge.com</code> — is captured from that subdomain instead.</li>
+            </ol>
+        </twig:Disclosure>
+
+        <twig:Field label="bracket.json" hint="It begins with requested_plotter. A page saying “Just a moment…” is Cloudflare: open the bracket itself first.">
+            {{ form_widget(bracket_form.bracketJson, {'attr': {'class': 'font-mono text-xs'}}) }}
+        </twig:Field>
+
+        <twig:Field label="group_stage.json" hint="Required even for a bracket with no group stage, when it holds an empty list of groups.">
+            {{ form_widget(bracket_form.groupStageJson, {'attr': {'class': 'font-mono text-xs'}}) }}
         </twig:Field>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -58,7 +87,7 @@
         </twig:Field>
 
         <div class="border-t border-line/60 pt-4">
-            <twig:Button class="w-full">Fetch &amp; review →</twig:Button>
+            <twig:Button class="w-full">Read &amp; review →</twig:Button>
         </div>
 
         {{ form_end(bracket_form, {'render_rest': false}) }}

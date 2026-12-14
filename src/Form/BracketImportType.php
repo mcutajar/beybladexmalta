@@ -8,17 +8,22 @@ use App\Dto\BracketImportData;
 use App\Repository\SeasonRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * The four fields in front of a fetch.
+ * The fields in front of a bracket preview.
  *
- * No passphrase, deliberately. Fetching a bracket writes nothing — it is a
- * public page read over HTTP — and the preview it produces is the screen the
- * passphrase gates, so asking for it twice would be asking for it before there
- * was anything to authorise.
+ * No passphrase, deliberately. Reading a capture writes nothing, and the
+ * preview it produces is the screen the passphrase gates, so asking for it
+ * twice would be asking for it before there was anything to authorise.
+ *
+ * The capture is two textareas rather than an upload. Both documents are
+ * text, a browser shows them as text, and pasting is the one way of moving
+ * them that works the same on every device; an upload would mean saving a
+ * file first, which a phone makes harder than it needs to be.
  *
  * The URL is a plain text field rather than a `UrlType`, because
  * `challonge.com/nppk0890` is how the link is pasted nine times out of ten and
@@ -32,8 +37,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * silent. The preview screen is the guard, which is why the notice and the
  * exact `--unranked` ledger line it shows are not optional.
  *
- * No new control and nothing that needs JavaScript: the form stays what it is,
- * fields and one button.
+ * Nothing that needs JavaScript: the form stays what it is, fields and one
+ * button.
  *
  * @extends AbstractType<BracketImportData>
  */
@@ -68,6 +73,24 @@ final class BracketImportType extends AbstractType
                 'attr' => [
                     'placeholder' => 'YYYY-MM-DD',
                     'inputmode' => 'numeric',
+                ],
+            ])
+            ->add('bracketJson', TextareaType::class, [
+                'empty_data' => '',
+                'attr' => [
+                    'rows' => 4,
+                    'spellcheck' => 'false',
+                    'autocomplete' => 'off',
+                    'placeholder' => '{"requested_plotter": …, "tournament": …}',
+                ],
+            ])
+            ->add('groupStageJson', TextareaType::class, [
+                'empty_data' => '',
+                'attr' => [
+                    'rows' => 4,
+                    'spellcheck' => 'false',
+                    'autocomplete' => 'off',
+                    'placeholder' => '{"groups": […]}',
                 ],
             ])
             ->add('season', ChoiceType::class, [

@@ -178,6 +178,7 @@ class ChallongeSnapshotReader
                     labels: $fields->stringListAt($standing, 'labels'),
                     matchIds: $fields->integerListAt($standing, 'match_ids'),
                     columns: $fields->stringMapAt($standing, 'columns'),
+                    participantId: $fields->intAt($standing, 'participant_id'),
                 ),
                 $fields->arrayListAt($stage, 'standings'),
             ),

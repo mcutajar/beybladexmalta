@@ -65,6 +65,20 @@ final class ChallongeSnapshot
     }
 
     /**
+     * Whether this was read from the old `/module` page rather than from a
+     * browser capture, which is the difference between standings transcribed
+     * from a rendered table and standings transcribed from JSON.
+     *
+     * Told apart by the URL it was read from, which every snapshot records:
+     * the module page's always ends `/module?show_standings=1`, and a
+     * capture's is the bracket's own address.
+     */
+    public function isFromTheModulePage(): bool
+    {
+        return str_contains($this->sourceUrl, '/module');
+    }
+
+    /**
      * The stage whose standings order the event.
      *
      * That is the Swiss or round-robin stage everybody played: the group stage

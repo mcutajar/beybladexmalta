@@ -81,6 +81,21 @@ final class ChallongeSnapshotReaderTest extends TestCase
         self::assertSame([701], $snapshot->stages[0]->standings[0]->matchIds);
     }
 
+    /**
+     * A captured row knows its entrant, and the file says so. A snapshot of
+     * the old route never did, and writing a null for it would change the
+     * bytes of every file already in the repository the next time one was
+     * rewritten.
+     */
+    public function testAParticipantIdIsWrittenOnlyWhenTheRowHasOne(): void
+    {
+        $this->writer->write($this->snapshot(participantId: 11));
+
+        self::assertSame(11, $this->reader->read(self::SLUG)->stages[0]->standings[0]->participantId);
+
+        self::assertArrayNotHasKey('participant_id', $this->snapshot()->stages[0]->standings[0]->toArray());
+    }
+
     public function testItSaysWhichBracketHasNotBeenCaptured(): void
     {
         $this->expectException(ChallongeSnapshotReadException::class);
@@ -245,7 +260,7 @@ final class ChallongeSnapshotReaderTest extends TestCase
         self::assertNotFalse(file_put_contents($path, $contents));
     }
 
-    private function snapshot(): ChallongeSnapshot
+    private function snapshot(?int $participantId = null): ChallongeSnapshot
     {
         return new ChallongeSnapshot(
             slug: self::SLUG,
@@ -285,6 +300,7 @@ final class ChallongeSnapshotReaderTest extends TestCase
                     labels: ['Advanced'],
                     matchIds: [701],
                     columns: ['Score' => '1.0'],
+                    participantId: $participantId,
                 )],
             )],
         );

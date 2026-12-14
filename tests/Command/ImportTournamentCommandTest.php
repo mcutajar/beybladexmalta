@@ -134,6 +134,24 @@ final class ImportTournamentCommandTest extends ConsoleTestCase
         );
     }
 
+    /**
+     * A bracket can no longer be read from here, so one that was never
+     * captured is a step that was skipped — and the answer names it.
+     */
+    public function testABracketThatWasNeverCapturedIsRefusedWithTheStepThatWasSkipped(): void
+    {
+        $this->writePlacementFile(['Giglio', 'Obelix']);
+
+        $tester = $this->importTournament([
+            '--challonge' => 'https://challonge.com/nosuchbracket',
+        ]);
+
+        self::assertCommandExited($tester, Command::FAILURE);
+        self::assertCommandSaid($tester, 'There is no snapshot of nosuchbracket');
+        self::assertCommandSaid($tester, 'app:fetch-challonge first');
+        self::assertLedgerIsEmpty();
+    }
+
     public function testItRejectsAnUnreadableFile(): void
     {
         $tester = $this->importTournament();

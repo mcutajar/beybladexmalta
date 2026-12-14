@@ -12,7 +12,7 @@ use App\Tests\Factory\TournamentFactory;
 use App\Tests\Factory\TournamentResultFactory;
 use App\Tests\Story\SeasonStory;
 use App\Tests\Support\AdminPageTestCase;
-use App\Tests\Support\FakeChallonge;
+use App\Tests\Support\ChallongeCaptures;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
@@ -270,7 +270,9 @@ final class UnrankedBracketImportTest extends AdminPageTestCase
     private function fetchUnranked(KernelBrowser $client): Crawler
     {
         $this->submitFormAt($client, self::PAGE, [
-            'bracket_import[challongeUrl]' => 'challonge.com/'.FakeChallonge::SLUG,
+            'bracket_import[challongeUrl]' => 'challonge.com/'.ChallongeCaptures::SLUG,
+            'bracket_import[bracketJson]' => ChallongeCaptures::bracket(),
+            'bracket_import[groupStageJson]' => ChallongeCaptures::groupStage(),
             'bracket_import[title]' => self::TITLE,
             'bracket_import[date]' => self::DATE,
             'bracket_import[season]' => BracketImportData::UNRANKED,
@@ -292,7 +294,7 @@ final class UnrankedBracketImportTest extends AdminPageTestCase
 
     private function snapshotPath(): string
     {
-        return sprintf('%s/var/data/challonge/%s.json', self::projectDir(), FakeChallonge::SLUG);
+        return sprintf('%s/var/data/challonge/%s.json', self::projectDir(), ChallongeCaptures::SLUG);
     }
 
     private function importPath(): string

@@ -38,6 +38,12 @@ use App\Dto\ChallongeStanding;
  * The two never overrule each other. Where the matches narrowed the field, the
  * name may only pick inside it; a name pointing anywhere else leaves the row
  * unresolved rather than contradicting the bracket.
+ *
+ * All of that is for snapshots of the old `/module` page. A snapshot made from
+ * a browser capture names each row's entrant outright, and that is taken as
+ * read — when the capture route was introduced, the id agreed with the
+ * entrant's name on every row of every captured bracket. The inference above
+ * is what is left for a row that does not say.
  */
 class ChallongeStandingsResolver
 {
@@ -67,6 +73,12 @@ class ChallongeStandingsResolver
 
     private function placing(ChallongeStanding $standing, ChallongeStage $stage): ChallongePlacing
     {
+        $stated = null === $standing->participantId ? null : $stage->participant($standing->participantId);
+
+        if (null !== $stated) {
+            return new ChallongePlacing($standing, $stated, ChallongeJoin::ParticipantId);
+        }
+
         $candidates = $this->playedEveryMatch($standing, $stage);
 
         if (1 === count($candidates)) {

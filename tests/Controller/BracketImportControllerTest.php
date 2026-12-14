@@ -14,8 +14,8 @@ use App\Service\BladerService;
 use App\Service\BracketImportService;
 use App\Service\BracketPreviewer;
 use App\Service\ChallongeArchiveService;
+use App\Service\ChallongeCaptureReader;
 use App\Service\ChallongeEventFinder;
-use App\Service\ChallongeFetcher;
 use App\Service\ChallongeSnapshotWriter;
 use App\Service\TournamentImportService;
 use App\Tests\Factory\PlayerAliasFactory;
@@ -25,7 +25,7 @@ use App\Tests\Factory\TournamentFactory;
 use App\Tests\Factory\TournamentResultFactory;
 use App\Tests\Story\SeasonStory;
 use App\Tests\Support\AdminPageTestCase;
-use App\Tests\Support\FakeChallonge;
+use App\Tests\Support\ChallongeCaptures;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
@@ -136,14 +136,14 @@ final class BracketImportControllerTest extends AdminPageTestCase
         $client = $this->createBrowser();
         $crawler = $this->fetchBracket(
             $client,
-            url: 'https://www.challonge.com/'.FakeChallonge::SLUG.'?fbclid=tracking#standings',
+            url: 'https://www.challonge.com/'.ChallongeCaptures::SLUG.'?fbclid=tracking#standings',
         );
 
         $this->confirm($client, $crawler, $this->everyNameAnswered());
 
         $this->assertRedirectsToImportedTournament();
 
-        $canonical = 'https://challonge.com/'.FakeChallonge::SLUG;
+        $canonical = 'https://challonge.com/'.ChallongeCaptures::SLUG;
 
         self::assertSame($canonical, self::findTournament(self::TITLE)->getChallongeUrl());
         self::assertStringContainsString('--challonge='.escapeshellarg($canonical), implode("\n", $this->ledgerLines()));
@@ -371,11 +371,11 @@ final class BracketImportControllerTest extends AdminPageTestCase
                     escapeshellarg(self::DATE),
                     escapeshellarg($this->importPath()),
                     escapeshellarg(self::SEASON),
-                    escapeshellarg('https://challonge.com/'.FakeChallonge::SLUG),
+                    escapeshellarg('https://challonge.com/'.ChallongeCaptures::SLUG),
                     escapeshellarg($this->snapshotPath()),
                     escapeshellarg(self::KNOWN),
                 ),
-                sprintf('php bin/console app:archive-challonge %s', escapeshellarg(FakeChallonge::SLUG)),
+                sprintf('php bin/console app:archive-challonge %s', escapeshellarg(ChallongeCaptures::SLUG)),
             ],
             $this->ledgerLines(),
         );
@@ -507,13 +507,15 @@ final class BracketImportControllerTest extends AdminPageTestCase
             $container->get(SeasonRepository::class),
             $container->get('logger'),
         );
-        $snapshot = $container->get(ChallongeFetcher::class)->fetch(
-            ChallongeUrl::fromString('challonge.com/'.FakeChallonge::SLUG),
+        $snapshot = $container->get(ChallongeCaptureReader::class)->read(
+            ChallongeUrl::fromString('challonge.com/'.ChallongeCaptures::SLUG),
+            ChallongeCaptures::bracket(),
+            ChallongeCaptures::groupStage(),
         );
 
         $outcome = $imports->apply(
             $snapshot,
-            'challonge.com/'.FakeChallonge::SLUG,
+            'challonge.com/'.ChallongeCaptures::SLUG,
             self::TITLE,
             self::DATE,
             self::SEASON,
@@ -656,7 +658,7 @@ final class BracketImportControllerTest extends AdminPageTestCase
         TournamentFactory::createOne([
             'title' => 'The first time round',
             'season' => SeasonStory::paymentSeason(),
-            'challongeUrl' => 'https://challonge.com/'.FakeChallonge::SLUG,
+            'challongeUrl' => 'https://challonge.com/'.ChallongeCaptures::SLUG,
         ]);
 
         $client = $this->createBrowser();
@@ -674,15 +676,34 @@ final class BracketImportControllerTest extends AdminPageTestCase
 
         $client = $this->createBrowser();
 
-        $this->fetchBracket($client, url: 'challonge.com/'.FakeChallonge::BOUNCED_SLUG);
+        $this->fetchBracket($client, bracketJson: ChallongeCaptures::CLOUDFLARE_PAGE);
 
         self::assertResponseRedirects(self::PAGE);
 
-        $this->assertFlashSays($client, 'The bracket could not be read');
+        $this->assertFlashSays($client, 'found that bracket.json is Cloudflare\'s "Just a moment..." page rather than the bracket.');
         self::assertFileDoesNotExist($this->snapshotPath());
     }
 
-    public function testALooseDateIsRefusedBeforeTheNetworkCall(): void
+    /**
+     * Both boxes, every time: a capture without its group stage would be read
+     * as the cut alone — a perfectly good bracket of four — and rank the
+     * evening by it.
+     */
+    public function testACaptureWithoutItsGroupStageIsRefused(): void
+    {
+        $this->league();
+
+        $client = $this->createBrowser();
+
+        $this->fetchBracket($client, groupStageJson: '');
+
+        self::assertResponseRedirects(self::PAGE);
+
+        $this->assertFlashSays($client, 'group_stage.json is empty.');
+        self::assertNoEventWasImported();
+    }
+
+    public function testALooseDateIsRefusedBeforeTheCaptureIsRead(): void
     {
         $this->league();
 
@@ -709,7 +730,7 @@ final class BracketImportControllerTest extends AdminPageTestCase
 
         // And the draft is gone, so a replayed confirm has nothing to apply.
         $client->request('POST', '/admin/import/bracket/confirm', [
-            'bracket_confirm' => ['slug' => FakeChallonge::SLUG],
+            'bracket_confirm' => ['slug' => ChallongeCaptures::SLUG],
         ]);
 
         self::assertResponseRedirects(self::PAGE);
@@ -780,11 +801,15 @@ final class BracketImportControllerTest extends AdminPageTestCase
 
     private function fetchBracket(
         KernelBrowser $client,
-        string $url = 'challonge.com/'.FakeChallonge::SLUG,
+        string $url = 'challonge.com/'.ChallongeCaptures::SLUG,
         string $date = self::DATE,
+        ?string $bracketJson = null,
+        ?string $groupStageJson = null,
     ): Crawler {
         $this->submitFormAt($client, self::PAGE, [
             'bracket_import[challongeUrl]' => $url,
+            'bracket_import[bracketJson]' => $bracketJson ?? ChallongeCaptures::bracket(),
+            'bracket_import[groupStageJson]' => $groupStageJson ?? ChallongeCaptures::groupStage(),
             'bracket_import[title]' => self::TITLE,
             'bracket_import[date]' => $date,
             'bracket_import[season]' => self::SEASON,
@@ -826,7 +851,7 @@ final class BracketImportControllerTest extends AdminPageTestCase
 
     private function snapshotPath(): string
     {
-        return sprintf('%s/var/data/challonge/%s.json', self::projectDir(), FakeChallonge::SLUG);
+        return sprintf('%s/var/data/challonge/%s.json', self::projectDir(), ChallongeCaptures::SLUG);
     }
 
     private function importPath(): string

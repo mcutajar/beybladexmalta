@@ -1,0 +1,363 @@
+{
+  "groups": [
+    {
+      "requested_plotter": "SwissPlotter",
+      "name": "Group A",
+      "tournament": {
+        "id": 18169778,
+        "state": "complete",
+        "tournament_type": "swiss"
+      },
+      "rounds": [
+        {
+          "number": 1,
+          "title": "Round 1",
+          "best_of": 1
+        },
+        {
+          "number": 2,
+          "title": "Round 2",
+          "best_of": 1
+        }
+      ],
+      "third_place_match": null,
+      "consolation_matches": [],
+      "matches_by_round": {
+        "1": [
+          {
+            "id": 701,
+            "tournament_id": 18169778,
+            "identifier": 1,
+            "raw_identifier": "A",
+            "round": 1,
+            "state": "complete",
+            "underway_at": null,
+            "games": [
+              [
+                7,
+                4
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": false,
+            "forfeited": null,
+            "station": null,
+            "queued_for_station": null,
+            "scheduled_time": null,
+            "shareable": false,
+            "has_chat": true,
+            "player1_prereq_identifier": null,
+            "player2_prereq_identifier": null,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "player1_placeholder_text": null,
+            "player2_placeholder_text": null,
+            "scores": [
+              7,
+              4
+            ],
+            "winner_id": 11,
+            "loser_id": 12,
+            "md5": "769e9037f679fb1bc154f5d83e9839b9",
+            "player1_id": 11,
+            "player2_id": 12
+          },
+          {
+            "id": 702,
+            "tournament_id": 18169778,
+            "identifier": 2,
+            "raw_identifier": "B",
+            "round": 1,
+            "state": "complete",
+            "underway_at": null,
+            "games": [],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": false,
+            "forfeited": true,
+            "station": null,
+            "queued_for_station": null,
+            "scheduled_time": null,
+            "shareable": false,
+            "has_chat": true,
+            "player1_prereq_identifier": null,
+            "player2_prereq_identifier": null,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "player1_placeholder_text": null,
+            "player2_placeholder_text": null,
+            "scores": [],
+            "winner_id": 13,
+            "loser_id": 14,
+            "md5": "769e9037f679fb1bc154f5d83e9839b9",
+            "player1_id": 13,
+            "player2_id": 14
+          }
+        ],
+        "2": [
+          {
+            "id": 703,
+            "tournament_id": 18169778,
+            "identifier": 3,
+            "raw_identifier": "C",
+            "round": 2,
+            "state": "complete",
+            "underway_at": null,
+            "games": [
+              [
+                7,
+                2
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": false,
+            "forfeited": null,
+            "station": null,
+            "queued_for_station": null,
+            "scheduled_time": null,
+            "shareable": false,
+            "has_chat": true,
+            "player1_prereq_identifier": null,
+            "player2_prereq_identifier": null,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "player1_placeholder_text": null,
+            "player2_placeholder_text": null,
+            "scores": [
+              7,
+              2
+            ],
+            "winner_id": 11,
+            "loser_id": 13,
+            "md5": "769e9037f679fb1bc154f5d83e9839b9",
+            "player1_id": 11,
+            "player2_id": 13
+          }
+        ]
+      },
+      "participants": {
+        "11": {
+          "id": 11,
+          "seed": 1,
+          "display_name": "Obelix",
+          "portrait_url": null,
+          "participant_id": 511,
+          "quick_added": false,
+          "team_members": null,
+          "active": true,
+          "misc": null,
+          "integration_uids": null
+        },
+        "12": {
+          "id": 12,
+          "seed": 2,
+          "display_name": "Sanya0207",
+          "portrait_url": null,
+          "participant_id": 512,
+          "quick_added": false,
+          "team_members": null,
+          "active": true,
+          "misc": null,
+          "integration_uids": null
+        },
+        "13": {
+          "id": 13,
+          "seed": 3,
+          "display_name": "Guy \"The {Bracket}\" \\o/",
+          "portrait_url": null,
+          "participant_id": 513,
+          "quick_added": false,
+          "team_members": null,
+          "active": true,
+          "misc": null,
+          "integration_uids": null
+        },
+        "14": {
+          "id": 14,
+          "seed": 4,
+          "display_name": "giglio15 (invitation pending)",
+          "portrait_url": null,
+          "participant_id": 514,
+          "quick_added": false,
+          "team_members": null,
+          "active": true,
+          "misc": null,
+          "integration_uids": null
+        }
+      },
+      "standings": {
+        "kind": "table",
+        "stats": [
+          {
+            "name": "custom",
+            "key": "custom",
+            "tip": false
+          },
+          {
+            "name": "median buchholz",
+            "key": "median_buchholz",
+            "tip": true
+          },
+          {
+            "name": "match wins vs tied",
+            "key": "match_wins_vs_tied",
+            "tip": true
+          },
+          {
+            "name": "points difference",
+            "key": "points_difference",
+            "tip": true
+          }
+        ],
+        "custom_points": {
+          "match_win": "1.0",
+          "match_tie": "0.5",
+          "game_win": null,
+          "game_tie": null,
+          "bye": "1.0"
+        },
+        "played_and_remaining": false,
+        "match_history": true,
+        "signed_points_difference": false,
+        "tie_breaks": null,
+        "rows": [
+          {
+            "participant_id": 11,
+            "name": "Obelix",
+            "active": true,
+            "user": null,
+            "members": null,
+            "rank": 1,
+            "advance": "advanced",
+            "played": 2,
+            "remaining": 0,
+            "wins": 2,
+            "losses": 0,
+            "ties": 0,
+            "game_wins": 2,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "2.0",
+              "median buchholz": "3.0",
+              "match wins vs tied": 0,
+              "points difference": 8
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 701
+              },
+              {
+                "result": "W",
+                "match_id": 703
+              }
+            ]
+          },
+          {
+            "participant_id": 12,
+            "name": "Sanya0207",
+            "active": true,
+            "user": {
+              "username": "Sanya0207",
+              "url": "https://challonge.com/users/sanya0207",
+              "avatar_url": null,
+              "same_name": false
+            },
+            "members": null,
+            "rank": 2,
+            "advance": "advanced",
+            "played": 2,
+            "remaining": 0,
+            "wins": 1,
+            "losses": 1,
+            "ties": 0,
+            "game_wins": 1,
+            "game_ties": 0,
+            "byes": 1,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "1.0",
+              "median buchholz": "2.0",
+              "match wins vs tied": 0,
+              "points difference": -3
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 701
+              }
+            ]
+          },
+          {
+            "participant_id": 13,
+            "name": "Guy \"The {Bracket}\" \\o/",
+            "active": true,
+            "user": null,
+            "members": null,
+            "rank": 3,
+            "advance": null,
+            "played": 2,
+            "remaining": 0,
+            "wins": 1,
+            "losses": 1,
+            "ties": 0,
+            "game_wins": 1,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "1.0",
+              "median buchholz": "2.0",
+              "match wins vs tied": 0,
+              "points difference": -2
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 702
+              },
+              {
+                "result": "W",
+                "match_id": 703
+              }
+            ]
+          },
+          {
+            "participant_id": 14,
+            "name": "giglio15 (invitation pending)",
+            "active": true,
+            "user": null,
+            "members": null,
+            "rank": 4,
+            "advance": null,
+            "played": 1,
+            "remaining": 0,
+            "wins": 0,
+            "losses": 1,
+            "ties": 0,
+            "game_wins": 0,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "0.0",
+              "median buchholz": "1.0",
+              "match wins vs tied": 0,
+              "points difference": -3
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 702
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

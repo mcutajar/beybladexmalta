@@ -1,0 +1,465 @@
+{
+  "requested_plotter": "SingleEliminationBracketPlotter",
+  "tournament": {
+    "id": 18118571,
+    "state": "complete",
+    "tournament_type": "single elimination",
+    "quick_advance": false,
+    "hide_seeds": false,
+    "hide_identifiers": false,
+    "show_station_and_time": false,
+    "animated": true,
+    "accept_attachments": false,
+    "participant_count_to_advance": 1,
+    "owner_ids": [
+      7442892,
+      885699,
+      7442892
+    ],
+    "admin_ids": [
+      7442892,
+      885699,
+      7442892
+    ],
+    "participants_swappable": false,
+    "progress_meter": 100,
+    "group_stage_progress_meter": 100,
+    "grand_finals_modifier": null,
+    "predict_the_losers_bracket": false,
+    "voting_underway": false,
+    "is_team": false,
+    "split_participants": false,
+    "participants_per_match": 2,
+    "only_start_matches_with_stations": null,
+    "has_rankings": false
+  },
+  "rounds": [
+    {
+      "id": null,
+      "stage_type": "Tournament",
+      "stage_id": 18118571,
+      "number": 1,
+      "title": "Semifinals",
+      "description": null,
+      "best_of": 1,
+      "created_at": null,
+      "updated_at": null,
+      "group_index": null,
+      "title_lines": [
+        "Semifinals"
+      ],
+      "title_i18n": {
+        "key": "_.semifinals",
+        "params": {}
+      },
+      "href": "/tournaments/18118571/rounds/new_or_edit?number=1&title=Semifinals"
+    },
+    {
+      "id": null,
+      "stage_type": "Tournament",
+      "stage_id": 18118571,
+      "number": 2,
+      "title": "Finals",
+      "description": null,
+      "best_of": 1,
+      "created_at": null,
+      "updated_at": null,
+      "group_index": null,
+      "title_lines": [
+        "Finals"
+      ],
+      "title_i18n": {
+        "key": "_.finals",
+        "params": {}
+      },
+      "href": "/tournaments/18118571/rounds/new_or_edit?number=2&title=Finals"
+    }
+  ],
+  "third_place_match": {
+    "id": 461527561,
+    "tournament_id": 18118571,
+    "identifier": 4,
+    "raw_identifier": "3P",
+    "round": 0,
+    "state": "complete",
+    "underway_at": null,
+    "games": [
+      [
+        9,
+        2
+      ]
+    ],
+    "editable_by_user_ids": [],
+    "has_attachment": false,
+    "is_group_match": false,
+    "forfeited": null,
+    "station": null,
+    "queued_for_station": null,
+    "scheduled_time": null,
+    "shareable": false,
+    "has_chat": false,
+    "player1": {
+      "id": 297156029,
+      "seed": 4,
+      "display_name": "IlBelti",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "player2": {
+      "id": 297156027,
+      "seed": 3,
+      "display_name": "Sk3lli",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "player1_prereq_identifier": 1,
+    "player2_prereq_identifier": 2,
+    "player1_is_prereq_match_loser": true,
+    "player2_is_prereq_match_loser": true,
+    "player1_placeholder_text": null,
+    "player2_placeholder_text": null,
+    "scores": [
+      9,
+      2
+    ],
+    "winner_id": 297156029,
+    "loser_id": 297156027,
+    "player1_placeholder": null,
+    "player2_placeholder": null
+  },
+  "consolation_matches": [
+    {
+      "id": 461527561,
+      "tournament_id": 18118571,
+      "identifier": 4,
+      "raw_identifier": "3P",
+      "round": 0,
+      "state": "complete",
+      "underway_at": null,
+      "games": [
+        [
+          9,
+          2
+        ]
+      ],
+      "editable_by_user_ids": [],
+      "has_attachment": false,
+      "is_group_match": false,
+      "forfeited": null,
+      "station": null,
+      "queued_for_station": null,
+      "scheduled_time": null,
+      "shareable": false,
+      "has_chat": false,
+      "player1": {
+        "id": 297156029,
+        "seed": 4,
+        "display_name": "IlBelti",
+        "portrait_url": null,
+        "participant_id": null,
+        "quick_added": false,
+        "team_members": null,
+        "active": true,
+        "misc": null,
+        "integration_uids": null
+      },
+      "player2": {
+        "id": 297156027,
+        "seed": 3,
+        "display_name": "Sk3lli",
+        "portrait_url": null,
+        "participant_id": null,
+        "quick_added": false,
+        "team_members": null,
+        "active": true,
+        "misc": null,
+        "integration_uids": null
+      },
+      "player1_prereq_identifier": 1,
+      "player2_prereq_identifier": 2,
+      "player1_is_prereq_match_loser": true,
+      "player2_is_prereq_match_loser": true,
+      "player1_placeholder_text": null,
+      "player2_placeholder_text": null,
+      "scores": [
+        9,
+        2
+      ],
+      "winner_id": 297156029,
+      "loser_id": 297156027,
+      "player1_placeholder": null,
+      "player2_placeholder": null,
+      "md5": "46b9128e4fbfed1eed084ed70f71c834"
+    }
+  ],
+  "matches_by_round": {
+    "1": [
+      {
+        "id": 461527558,
+        "tournament_id": 18118571,
+        "identifier": 1,
+        "raw_identifier": "A",
+        "round": 1,
+        "state": "complete",
+        "underway_at": null,
+        "games": [
+          [
+            9,
+            4
+          ]
+        ],
+        "editable_by_user_ids": [],
+        "has_attachment": false,
+        "is_group_match": false,
+        "forfeited": null,
+        "station": null,
+        "queued_for_station": null,
+        "scheduled_time": null,
+        "shareable": false,
+        "has_chat": false,
+        "player1_id": 297156025,
+        "player2_id": 297156029,
+        "player1_prereq_identifier": null,
+        "player2_prereq_identifier": null,
+        "player1_is_prereq_match_loser": false,
+        "player2_is_prereq_match_loser": false,
+        "player1_placeholder_text": null,
+        "player2_placeholder_text": null,
+        "scores": [
+          9,
+          4
+        ],
+        "winner_id": 297156025,
+        "loser_id": 297156029,
+        "player1_placeholder": null,
+        "player2_placeholder": null,
+        "md5": "5c0b25e2b6bcec65d10f914834961ffb"
+      },
+      {
+        "id": 461527559,
+        "tournament_id": 18118571,
+        "identifier": 2,
+        "raw_identifier": "B",
+        "round": 1,
+        "state": "complete",
+        "underway_at": null,
+        "games": [
+          [
+            7,
+            4
+          ]
+        ],
+        "editable_by_user_ids": [],
+        "has_attachment": false,
+        "is_group_match": false,
+        "forfeited": null,
+        "station": null,
+        "queued_for_station": null,
+        "scheduled_time": null,
+        "shareable": false,
+        "has_chat": false,
+        "player1_id": 297156020,
+        "player2_id": 297156027,
+        "player1_prereq_identifier": null,
+        "player2_prereq_identifier": null,
+        "player1_is_prereq_match_loser": false,
+        "player2_is_prereq_match_loser": false,
+        "player1_placeholder_text": null,
+        "player2_placeholder_text": null,
+        "scores": [
+          7,
+          4
+        ],
+        "winner_id": 297156020,
+        "loser_id": 297156027,
+        "player1_placeholder": null,
+        "player2_placeholder": null,
+        "md5": "bbd834a4df8cbead85532ac8d3c8895a"
+      }
+    ],
+    "2": [
+      {
+        "id": 461527560,
+        "tournament_id": 18118571,
+        "identifier": 3,
+        "raw_identifier": "C",
+        "round": 2,
+        "state": "complete",
+        "underway_at": null,
+        "games": [
+          [
+            8,
+            0
+          ]
+        ],
+        "editable_by_user_ids": [],
+        "has_attachment": false,
+        "is_group_match": false,
+        "forfeited": null,
+        "station": null,
+        "queued_for_station": null,
+        "scheduled_time": null,
+        "shareable": false,
+        "has_chat": false,
+        "player1_id": 297156025,
+        "player2_id": 297156020,
+        "player1_prereq_identifier": 1,
+        "player2_prereq_identifier": 2,
+        "player1_is_prereq_match_loser": false,
+        "player2_is_prereq_match_loser": false,
+        "player1_placeholder_text": null,
+        "player2_placeholder_text": null,
+        "scores": [
+          8,
+          0
+        ],
+        "winner_id": 297156025,
+        "loser_id": 297156020,
+        "player1_placeholder": null,
+        "player2_placeholder": null,
+        "md5": "549f8cb06f8942a0883f8f718e8a1b59"
+      }
+    ]
+  },
+  "participants": {
+    "297156025": {
+      "id": 297156025,
+      "seed": 1,
+      "display_name": "Markinu",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "297156020": {
+      "id": 297156020,
+      "seed": 2,
+      "display_name": "MaarkuLegend",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "297156027": {
+      "id": 297156027,
+      "seed": 3,
+      "display_name": "Sk3lli",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    },
+    "297156029": {
+      "id": 297156029,
+      "seed": 4,
+      "display_name": "IlBelti",
+      "portrait_url": null,
+      "participant_id": null,
+      "quick_added": false,
+      "team_members": null,
+      "active": true,
+      "misc": null,
+      "integration_uids": null
+    }
+  },
+  "module_standings": {
+    "kind": "elimination",
+    "rows": [
+      {
+        "participant_id": 297156025,
+        "name": "Markinu",
+        "active": true,
+        "user": null,
+        "members": null,
+        "rank": 1,
+        "advance": null,
+        "trend": [
+          {
+            "result": "W",
+            "match_id": 461527558
+          },
+          {
+            "result": "W",
+            "match_id": 461527560
+          }
+        ]
+      },
+      {
+        "participant_id": 297156020,
+        "name": "MaarkuLegend",
+        "active": true,
+        "user": null,
+        "members": null,
+        "rank": 2,
+        "advance": null,
+        "trend": [
+          {
+            "result": "W",
+            "match_id": 461527559
+          },
+          {
+            "result": "L",
+            "match_id": 461527560
+          }
+        ]
+      },
+      {
+        "participant_id": 297156029,
+        "name": "IlBelti",
+        "active": true,
+        "user": null,
+        "members": null,
+        "rank": 3,
+        "advance": null,
+        "trend": [
+          {
+            "result": "L",
+            "match_id": 461527558
+          },
+          {
+            "result": "W",
+            "match_id": 461527561
+          }
+        ]
+      },
+      {
+        "participant_id": 297156027,
+        "name": "Sk3lli",
+        "active": true,
+        "user": null,
+        "members": null,
+        "rank": 4,
+        "advance": null,
+        "trend": [
+          {
+            "result": "L",
+            "match_id": 461527559
+          },
+          {
+            "result": "L",
+            "match_id": 461527561
+          }
+        ]
+      }
+    ]
+  }
+}

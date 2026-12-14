@@ -1,0 +1,1676 @@
+{
+  "groups": [
+    {
+      "requested_plotter": "MatchPlotter",
+      "tournament": {
+        "id": 8383976,
+        "state": "complete",
+        "tournament_type": "swiss",
+        "quick_advance": false,
+        "hide_seeds": false,
+        "hide_identifiers": false,
+        "show_station_and_time": false,
+        "animated": true,
+        "accept_attachments": false,
+        "participant_count_to_advance": 4,
+        "owner_ids": [],
+        "admin_ids": [],
+        "participants_swappable": false,
+        "progress_meter": 0,
+        "group_stage_progress_meter": 0,
+        "predict_the_losers_bracket": false,
+        "voting_underway": false,
+        "is_team": false,
+        "split_participants": false,
+        "participants_per_match": 2,
+        "only_start_matches_with_stations": false,
+        "has_rankings": false
+      },
+      "rounds": [
+        {
+          "stage_type": "GroupStage",
+          "stage_id": 2300016,
+          "number": 1,
+          "title": "Round 1",
+          "best_of": 1,
+          "title_lines": [
+            "Round 1"
+          ],
+          "title_i18n": {
+            "key": "_.round_with_index",
+            "params": {
+              "index": 1
+            }
+          },
+          "href": "/group_stages/2300016/rounds/new_or_edit?group_index=0&number=1&title=Round+1"
+        },
+        {
+          "stage_type": "GroupStage",
+          "stage_id": 2300016,
+          "number": 2,
+          "title": "Round 2",
+          "best_of": 1,
+          "title_lines": [
+            "Round 2"
+          ],
+          "title_i18n": {
+            "key": "_.round_with_index",
+            "params": {
+              "index": 2
+            }
+          },
+          "href": "/group_stages/2300016/rounds/new_or_edit?group_index=0&number=2&title=Round+2"
+        },
+        {
+          "stage_type": "GroupStage",
+          "stage_id": 2300016,
+          "number": 3,
+          "title": "Round 3",
+          "best_of": 1,
+          "title_lines": [
+            "Round 3"
+          ],
+          "title_i18n": {
+            "key": "_.round_with_index",
+            "params": {
+              "index": 3
+            }
+          },
+          "href": "/group_stages/2300016/rounds/new_or_edit?group_index=0&number=3&title=Round+3"
+        },
+        {
+          "stage_type": "GroupStage",
+          "stage_id": 2300016,
+          "number": 4,
+          "title": "Round 4",
+          "best_of": 1,
+          "title_lines": [
+            "Round 4"
+          ],
+          "title_i18n": {
+            "key": "_.round_with_index",
+            "params": {
+              "index": 4
+            }
+          },
+          "href": "/group_stages/2300016/rounds/new_or_edit?group_index=0&number=4&title=Round+4"
+        }
+      ],
+      "consolation_matches": [],
+      "matches_by_round": {
+        "1": [
+          {
+            "id": 461519339,
+            "tournament_id": 18118571,
+            "identifier": 1,
+            "raw_identifier": "A",
+            "round": 1,
+            "state": "complete",
+            "games": [
+              [
+                5,
+                8
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "forfeited": false,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692437,
+            "player2_id": 45692444,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              5,
+              8
+            ],
+            "winner_id": 45692444,
+            "loser_id": 45692437
+          },
+          {
+            "id": 461519340,
+            "tournament_id": 18118571,
+            "identifier": 2,
+            "raw_identifier": "B",
+            "round": 1,
+            "state": "complete",
+            "games": [
+              [
+                6,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692438,
+            "player2_id": 45692445,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              6,
+              7
+            ],
+            "winner_id": 45692445,
+            "loser_id": 45692438
+          },
+          {
+            "id": 461519341,
+            "tournament_id": 18118571,
+            "identifier": 3,
+            "raw_identifier": "C",
+            "round": 1,
+            "state": "complete",
+            "games": [
+              [
+                6,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692439,
+            "player2_id": 45692446,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              6,
+              7
+            ],
+            "winner_id": 45692446,
+            "loser_id": 45692439
+          },
+          {
+            "id": 461519342,
+            "tournament_id": 18118571,
+            "identifier": 4,
+            "raw_identifier": "D",
+            "round": 1,
+            "state": "complete",
+            "games": [
+              [
+                0,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692440,
+            "player2_id": 45692447,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              0,
+              7
+            ],
+            "winner_id": 45692447,
+            "loser_id": 45692440
+          },
+          {
+            "id": 461519343,
+            "tournament_id": 18118571,
+            "identifier": 5,
+            "raw_identifier": "E",
+            "round": 1,
+            "state": "complete",
+            "games": [
+              [
+                0,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692441,
+            "player2_id": 45692448,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              0,
+              7
+            ],
+            "winner_id": 45692448,
+            "loser_id": 45692441
+          },
+          {
+            "id": 461519344,
+            "tournament_id": 18118571,
+            "identifier": 6,
+            "raw_identifier": "F",
+            "round": 1,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                3
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692442,
+            "player2_id": 45692449,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              3
+            ],
+            "winner_id": 45692442,
+            "loser_id": 45692449
+          },
+          {
+            "id": 461519345,
+            "tournament_id": 18118571,
+            "identifier": 7,
+            "raw_identifier": "G",
+            "round": 1,
+            "state": "complete",
+            "games": [
+              [
+                5,
+                8
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692443,
+            "player2_id": 45692450,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              5,
+              8
+            ],
+            "winner_id": 45692450,
+            "loser_id": 45692443
+          }
+        ],
+        "2": [
+          {
+            "id": 461520469,
+            "tournament_id": 18118571,
+            "identifier": 8,
+            "raw_identifier": "H",
+            "round": 2,
+            "state": "complete",
+            "games": [
+              [
+                5,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692437,
+            "player2_id": 45692447,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              5,
+              7
+            ],
+            "winner_id": 45692447,
+            "loser_id": 45692437
+          },
+          {
+            "id": 461520470,
+            "tournament_id": 18118571,
+            "identifier": 9,
+            "raw_identifier": "I",
+            "round": 2,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                3
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692448,
+            "player2_id": 45692442,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              3
+            ],
+            "winner_id": 45692448,
+            "loser_id": 45692442
+          },
+          {
+            "id": 461520471,
+            "tournament_id": 18118571,
+            "identifier": 10,
+            "raw_identifier": "J",
+            "round": 2,
+            "state": "complete",
+            "games": [
+              [
+                4,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692445,
+            "player2_id": 45692450,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              4,
+              7
+            ],
+            "winner_id": 45692450,
+            "loser_id": 45692445
+          },
+          {
+            "id": 461520472,
+            "tournament_id": 18118571,
+            "identifier": 11,
+            "raw_identifier": "K",
+            "round": 2,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                4
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692446,
+            "player2_id": 45692451,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              4
+            ],
+            "winner_id": 45692446,
+            "loser_id": 45692451
+          },
+          {
+            "id": 461520473,
+            "tournament_id": 18118571,
+            "identifier": 12,
+            "raw_identifier": "L",
+            "round": 2,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                1
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692438,
+            "player2_id": 45692441,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              1
+            ],
+            "winner_id": 45692438,
+            "loser_id": 45692441
+          },
+          {
+            "id": 461520474,
+            "tournament_id": 18118571,
+            "identifier": 13,
+            "raw_identifier": "M",
+            "round": 2,
+            "state": "complete",
+            "games": [
+              [
+                3,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692439,
+            "player2_id": 45692443,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              3,
+              7
+            ],
+            "winner_id": 45692443,
+            "loser_id": 45692439
+          },
+          {
+            "id": 461520475,
+            "tournament_id": 18118571,
+            "identifier": 14,
+            "raw_identifier": "N",
+            "round": 2,
+            "state": "complete",
+            "games": [
+              [
+                4,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692440,
+            "player2_id": 45692444,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              4,
+              7
+            ],
+            "winner_id": 45692444,
+            "loser_id": 45692440
+          }
+        ],
+        "3": [
+          {
+            "id": 461523382,
+            "tournament_id": 18118571,
+            "identifier": 15,
+            "raw_identifier": "O",
+            "round": 3,
+            "state": "complete",
+            "games": [
+              [
+                6,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692444,
+            "player2_id": 45692447,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              6,
+              7
+            ],
+            "winner_id": 45692447,
+            "loser_id": 45692444
+          },
+          {
+            "id": 461523383,
+            "tournament_id": 18118571,
+            "identifier": 16,
+            "raw_identifier": "P",
+            "round": 3,
+            "state": "complete",
+            "games": [
+              [
+                4,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692446,
+            "player2_id": 45692448,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              4,
+              7
+            ],
+            "winner_id": 45692448,
+            "loser_id": 45692446
+          },
+          {
+            "id": 461523384,
+            "tournament_id": 18118571,
+            "identifier": 17,
+            "raw_identifier": "Q",
+            "round": 3,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                3
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692450,
+            "player2_id": 45692449,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              3
+            ],
+            "winner_id": 45692450,
+            "loser_id": 45692449
+          },
+          {
+            "id": 461523385,
+            "tournament_id": 18118571,
+            "identifier": 18,
+            "raw_identifier": "R",
+            "round": 3,
+            "state": "complete",
+            "games": [
+              [
+                2,
+                9
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692442,
+            "player2_id": 45692438,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              2,
+              9
+            ],
+            "winner_id": 45692438,
+            "loser_id": 45692442
+          },
+          {
+            "id": 461523386,
+            "tournament_id": 18118571,
+            "identifier": 19,
+            "raw_identifier": "S",
+            "round": 3,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                6
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692445,
+            "player2_id": 45692443,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              6
+            ],
+            "winner_id": 45692445,
+            "loser_id": 45692443
+          },
+          {
+            "id": 461523387,
+            "tournament_id": 18118571,
+            "identifier": 20,
+            "raw_identifier": "T",
+            "round": 3,
+            "state": "complete",
+            "games": [
+              [
+                4,
+                8
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692451,
+            "player2_id": 45692440,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              4,
+              8
+            ],
+            "winner_id": 45692440,
+            "loser_id": 45692451
+          },
+          {
+            "id": 461523388,
+            "tournament_id": 18118571,
+            "identifier": 21,
+            "raw_identifier": "U",
+            "round": 3,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                2
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692437,
+            "player2_id": 45692439,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              2
+            ],
+            "winner_id": 45692437,
+            "loser_id": 45692439
+          }
+        ],
+        "4": [
+          {
+            "id": 461524812,
+            "tournament_id": 18118571,
+            "identifier": 22,
+            "raw_identifier": "V",
+            "round": 4,
+            "state": "complete",
+            "games": [
+              [
+                8,
+                5
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692447,
+            "player2_id": 45692448,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              8,
+              5
+            ],
+            "winner_id": 45692447,
+            "loser_id": 45692448
+          },
+          {
+            "id": 461524813,
+            "tournament_id": 18118571,
+            "identifier": 23,
+            "raw_identifier": "W",
+            "round": 4,
+            "state": "complete",
+            "games": [
+              [
+                5,
+                8
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692450,
+            "player2_id": 45692446,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              5,
+              8
+            ],
+            "winner_id": 45692446,
+            "loser_id": 45692450
+          },
+          {
+            "id": 461524814,
+            "tournament_id": 18118571,
+            "identifier": 24,
+            "raw_identifier": "X",
+            "round": 4,
+            "state": "complete",
+            "games": [
+              [
+                2,
+                7
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692445,
+            "player2_id": 45692442,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              2,
+              7
+            ],
+            "winner_id": 45692442,
+            "loser_id": 45692445
+          },
+          {
+            "id": 461524815,
+            "tournament_id": 18118571,
+            "identifier": 25,
+            "raw_identifier": "Y",
+            "round": 4,
+            "state": "complete",
+            "games": [
+              [
+                8,
+                5
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692438,
+            "player2_id": 45692444,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              8,
+              5
+            ],
+            "winner_id": 45692438,
+            "loser_id": 45692444
+          },
+          {
+            "id": 461524816,
+            "tournament_id": 18118571,
+            "identifier": 26,
+            "raw_identifier": "Z",
+            "round": 4,
+            "state": "complete",
+            "games": [
+              [
+                7,
+                0
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692437,
+            "player2_id": 45692441,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              7,
+              0
+            ],
+            "winner_id": 45692437,
+            "loser_id": 45692441
+          },
+          {
+            "id": 461524817,
+            "tournament_id": 18118571,
+            "identifier": 27,
+            "raw_identifier": "AA",
+            "round": 4,
+            "state": "complete",
+            "games": [
+              [
+                6,
+                8
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692440,
+            "player2_id": 45692449,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              6,
+              8
+            ],
+            "winner_id": 45692449,
+            "loser_id": 45692440
+          },
+          {
+            "id": 461524818,
+            "tournament_id": 18118571,
+            "identifier": 28,
+            "raw_identifier": "AB",
+            "round": 4,
+            "state": "complete",
+            "games": [
+              [
+                8,
+                3
+              ]
+            ],
+            "editable_by_user_ids": [],
+            "has_attachment": false,
+            "is_group_match": true,
+            "shareable": false,
+            "has_chat": false,
+            "player1_id": 45692443,
+            "player2_id": 45692451,
+            "player1_is_prereq_match_loser": false,
+            "player2_is_prereq_match_loser": false,
+            "scores": [
+              8,
+              3
+            ],
+            "winner_id": 45692443,
+            "loser_id": 45692451
+          }
+        ]
+      },
+      "byes_by_round": {
+        "1": [
+          45692451
+        ],
+        "2": [
+          45692449
+        ],
+        "3": [
+          45692441
+        ],
+        "4": [
+          45692439
+        ]
+      },
+      "participants": {
+        "45692437": {
+          "id": 45692437,
+          "seed": 1,
+          "display_name": "BladerZ",
+          "participant_id": 297156018,
+          "quick_added": false,
+          "active": true
+        },
+        "45692438": {
+          "id": 45692438,
+          "seed": 2,
+          "display_name": "IlBelti",
+          "participant_id": 297156029,
+          "quick_added": false,
+          "active": true
+        },
+        "45692439": {
+          "id": 45692439,
+          "seed": 3,
+          "display_name": "Giglio",
+          "participant_id": 297156031,
+          "quick_added": false,
+          "active": true
+        },
+        "45692440": {
+          "id": 45692440,
+          "seed": 4,
+          "display_name": "IlButcher",
+          "participant_id": 297156022,
+          "quick_added": false,
+          "active": true
+        },
+        "45692441": {
+          "id": 45692441,
+          "seed": 5,
+          "display_name": "Kaori",
+          "participant_id": 297156024,
+          "quick_added": false,
+          "active": true
+        },
+        "45692442": {
+          "id": 45692442,
+          "seed": 6,
+          "display_name": "Amanda",
+          "participant_id": 297156030,
+          "quick_added": false,
+          "active": true
+        },
+        "45692443": {
+          "id": 45692443,
+          "seed": 7,
+          "display_name": "Fir3BladeTV",
+          "participant_id": 297156019,
+          "quick_added": false,
+          "active": true
+        },
+        "45692444": {
+          "id": 45692444,
+          "seed": 8,
+          "display_name": "LegendaryDragon",
+          "participant_id": 297156032,
+          "quick_added": false,
+          "active": true
+        },
+        "45692445": {
+          "id": 45692445,
+          "seed": 9,
+          "display_name": "DeriusX",
+          "participant_id": 297156023,
+          "quick_added": false,
+          "active": true
+        },
+        "45692446": {
+          "id": 45692446,
+          "seed": 10,
+          "display_name": "Sk3lli",
+          "participant_id": 297156027,
+          "quick_added": false,
+          "active": true
+        },
+        "45692447": {
+          "id": 45692447,
+          "seed": 11,
+          "display_name": "Markinu",
+          "participant_id": 297156025,
+          "quick_added": false,
+          "active": true
+        },
+        "45692448": {
+          "id": 45692448,
+          "seed": 12,
+          "display_name": "MaarkuLegend",
+          "participant_id": 297156020,
+          "quick_added": false,
+          "active": true
+        },
+        "45692449": {
+          "id": 45692449,
+          "seed": 13,
+          "display_name": "DanielP",
+          "participant_id": 297156026,
+          "quick_added": false,
+          "active": true
+        },
+        "45692450": {
+          "id": 45692450,
+          "seed": 14,
+          "display_name": "Sanya",
+          "participant_id": 297156028,
+          "quick_added": false,
+          "active": true
+        },
+        "45692451": {
+          "id": 45692451,
+          "seed": 15,
+          "display_name": "Et-eyron",
+          "participant_id": 297156021,
+          "quick_added": false,
+          "active": true
+        }
+      },
+      "name": "Group A",
+      "name_i18n": {
+        "key": "tournaments.group_stages.group_with_letter",
+        "params": {
+          "letter": "A"
+        }
+      },
+      "standings": {
+        "kind": "table",
+        "stats": [
+          {
+            "name": "custom",
+            "key": "custom",
+            "tip": false
+          },
+          {
+            "name": "median buchholz",
+            "key": "median_buchholz",
+            "tip": true
+          },
+          {
+            "name": "match wins vs tied",
+            "key": "match_wins_vs_tied",
+            "tip": true
+          },
+          {
+            "name": "points difference",
+            "key": "points_difference",
+            "tip": true
+          }
+        ],
+        "custom_points": {
+          "match_win": "1.0",
+          "match_tie": "0.5",
+          "bye": "1.0"
+        },
+        "played_and_remaining": false,
+        "match_history": true,
+        "signed_points_difference": false,
+        "rows": [
+          {
+            "participant_id": 45692447,
+            "name": "Markinu",
+            "active": true,
+            "rank": 1,
+            "advance": "advanced",
+            "played": 4,
+            "remaining": 0,
+            "wins": 4,
+            "losses": 0,
+            "ties": 0,
+            "game_wins": 4,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "4.0",
+              "median buchholz": "4.0",
+              "match wins vs tied": 0,
+              "points difference": 13
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 461519342
+              },
+              {
+                "result": "W",
+                "match_id": 461520469
+              },
+              {
+                "result": "W",
+                "match_id": 461523382
+              },
+              {
+                "result": "W",
+                "match_id": 461524812
+              }
+            ]
+          },
+          {
+            "participant_id": 45692448,
+            "name": "MaarkuLegend",
+            "active": true,
+            "rank": 2,
+            "advance": "advanced",
+            "played": 4,
+            "remaining": 0,
+            "wins": 3,
+            "losses": 1,
+            "ties": 0,
+            "game_wins": 3,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "3.0",
+              "median buchholz": "5.0",
+              "match wins vs tied": 0,
+              "points difference": 11
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 461519343
+              },
+              {
+                "result": "W",
+                "match_id": 461520470
+              },
+              {
+                "result": "W",
+                "match_id": 461523383
+              },
+              {
+                "result": "L",
+                "match_id": 461524812
+              }
+            ]
+          },
+          {
+            "participant_id": 45692446,
+            "name": "Sk3lli",
+            "active": true,
+            "rank": 3,
+            "advance": "advanced",
+            "played": 4,
+            "remaining": 0,
+            "wins": 3,
+            "losses": 1,
+            "ties": 0,
+            "game_wins": 3,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "3.0",
+              "median buchholz": "4.0",
+              "match wins vs tied": 1,
+              "points difference": 4
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 461519341
+              },
+              {
+                "result": "W",
+                "match_id": 461520472
+              },
+              {
+                "result": "L",
+                "match_id": 461523383
+              },
+              {
+                "result": "W",
+                "match_id": 461524813
+              }
+            ]
+          },
+          {
+            "participant_id": 45692438,
+            "name": "IlBelti",
+            "active": true,
+            "rank": 4,
+            "advance": "advanced",
+            "played": 4,
+            "remaining": 0,
+            "wins": 3,
+            "losses": 1,
+            "ties": 0,
+            "game_wins": 3,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "3.0",
+              "median buchholz": "4.0",
+              "match wins vs tied": 0,
+              "points difference": 15
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461519340
+              },
+              {
+                "result": "W",
+                "match_id": 461520473
+              },
+              {
+                "result": "W",
+                "match_id": 461523385
+              },
+              {
+                "result": "W",
+                "match_id": 461524815
+              }
+            ]
+          },
+          {
+            "participant_id": 45692450,
+            "name": "Sanya",
+            "active": true,
+            "rank": 5,
+            "played": 4,
+            "remaining": 0,
+            "wins": 3,
+            "losses": 1,
+            "ties": 0,
+            "game_wins": 3,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "3.0",
+              "median buchholz": "4.0",
+              "match wins vs tied": 0,
+              "points difference": 7
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 461519345
+              },
+              {
+                "result": "W",
+                "match_id": 461520471
+              },
+              {
+                "result": "W",
+                "match_id": 461523384
+              },
+              {
+                "result": "L",
+                "match_id": 461524813
+              }
+            ]
+          },
+          {
+            "participant_id": 45692442,
+            "name": "Amanda",
+            "active": true,
+            "rank": 6,
+            "played": 4,
+            "remaining": 0,
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "game_wins": 2,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "2.0",
+              "median buchholz": "5.0",
+              "match wins vs tied": 1,
+              "points difference": -2
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 461519344
+              },
+              {
+                "result": "L",
+                "match_id": 461520470
+              },
+              {
+                "result": "L",
+                "match_id": 461523385
+              },
+              {
+                "result": "W",
+                "match_id": 461524814
+              }
+            ]
+          },
+          {
+            "participant_id": 45692444,
+            "name": "LegendaryDragon",
+            "active": true,
+            "rank": 7,
+            "played": 4,
+            "remaining": 0,
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "game_wins": 2,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "2.0",
+              "median buchholz": "5.0",
+              "match wins vs tied": 0,
+              "points difference": 2
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 461519339
+              },
+              {
+                "result": "W",
+                "match_id": 461520475
+              },
+              {
+                "result": "L",
+                "match_id": 461523382
+              },
+              {
+                "result": "L",
+                "match_id": 461524815
+              }
+            ]
+          },
+          {
+            "participant_id": 45692445,
+            "name": "DeriusX",
+            "active": true,
+            "rank": 8,
+            "played": 4,
+            "remaining": 0,
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "game_wins": 2,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "2.0",
+              "median buchholz": "5.0",
+              "match wins vs tied": 0,
+              "points difference": -6
+            },
+            "trend": [
+              {
+                "result": "W",
+                "match_id": 461519340
+              },
+              {
+                "result": "L",
+                "match_id": 461520471
+              },
+              {
+                "result": "W",
+                "match_id": 461523386
+              },
+              {
+                "result": "L",
+                "match_id": 461524814
+              }
+            ]
+          },
+          {
+            "participant_id": 45692437,
+            "name": "BladerZ",
+            "active": true,
+            "rank": 9,
+            "played": 4,
+            "remaining": 0,
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "game_wins": 2,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "2.0",
+              "median buchholz": "3.0",
+              "match wins vs tied": 0,
+              "points difference": 7
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461519339
+              },
+              {
+                "result": "L",
+                "match_id": 461520469
+              },
+              {
+                "result": "W",
+                "match_id": 461523388
+              },
+              {
+                "result": "W",
+                "match_id": 461524816
+              }
+            ]
+          },
+          {
+            "participant_id": 45692443,
+            "name": "Fir3BladeTV",
+            "active": true,
+            "rank": 10,
+            "played": 4,
+            "remaining": 0,
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "game_wins": 2,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "2.0",
+              "median buchholz": "3.0",
+              "match wins vs tied": 0,
+              "points difference": 5
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461519345
+              },
+              {
+                "result": "W",
+                "match_id": 461520474
+              },
+              {
+                "result": "L",
+                "match_id": 461523386
+              },
+              {
+                "result": "W",
+                "match_id": 461524818
+              }
+            ]
+          },
+          {
+            "participant_id": 45692449,
+            "name": "DanielP",
+            "active": true,
+            "rank": 11,
+            "played": 3,
+            "remaining": 0,
+            "wins": 1,
+            "losses": 2,
+            "ties": 0,
+            "game_wins": 1,
+            "game_ties": 0,
+            "byes": 1,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "2.0",
+              "median buchholz": "2.0",
+              "match wins vs tied": 0,
+              "points difference": -6
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461519344
+              },
+              {
+                "result": "L",
+                "match_id": 461523384
+              },
+              {
+                "result": "W",
+                "match_id": 461524817
+              }
+            ]
+          },
+          {
+            "participant_id": 45692440,
+            "name": "IlButcher",
+            "active": true,
+            "rank": 12,
+            "played": 4,
+            "remaining": 0,
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "game_wins": 1,
+            "game_ties": 0,
+            "byes": 0,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "1.0",
+              "median buchholz": "4.0",
+              "match wins vs tied": 0,
+              "points difference": -8
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461519342
+              },
+              {
+                "result": "L",
+                "match_id": 461520475
+              },
+              {
+                "result": "W",
+                "match_id": 461523387
+              },
+              {
+                "result": "L",
+                "match_id": 461524817
+              }
+            ]
+          },
+          {
+            "participant_id": 45692441,
+            "name": "Kaori",
+            "active": true,
+            "rank": 13,
+            "played": 3,
+            "remaining": 0,
+            "wins": 0,
+            "losses": 3,
+            "ties": 0,
+            "game_wins": 0,
+            "game_ties": 0,
+            "byes": 1,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "1.0",
+              "median buchholz": "3.0",
+              "match wins vs tied": 0,
+              "points difference": -20
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461519343
+              },
+              {
+                "result": "L",
+                "match_id": 461520473
+              },
+              {
+                "result": "L",
+                "match_id": 461524816
+              }
+            ]
+          },
+          {
+            "participant_id": 45692439,
+            "name": "Giglio",
+            "active": true,
+            "rank": 14,
+            "played": 3,
+            "remaining": 0,
+            "wins": 0,
+            "losses": 3,
+            "ties": 0,
+            "game_wins": 0,
+            "game_ties": 0,
+            "byes": 1,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "1.0",
+              "median buchholz": "2.0",
+              "match wins vs tied": 0,
+              "points difference": -10
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461519341
+              },
+              {
+                "result": "L",
+                "match_id": 461520474
+              },
+              {
+                "result": "L",
+                "match_id": 461523388
+              }
+            ]
+          },
+          {
+            "participant_id": 45692451,
+            "name": "Et-eyron",
+            "active": true,
+            "rank": 15,
+            "played": 3,
+            "remaining": 0,
+            "wins": 0,
+            "losses": 3,
+            "ties": 0,
+            "game_wins": 0,
+            "game_ties": 0,
+            "byes": 1,
+            "tie_break_points": 0,
+            "values": {
+              "custom": "1.0",
+              "median buchholz": "2.0",
+              "match wins vs tied": 0,
+              "points difference": -12
+            },
+            "trend": [
+              {
+                "result": "L",
+                "match_id": 461520472
+              },
+              {
+                "result": "L",
+                "match_id": 461523387
+              },
+              {
+                "result": "L",
+                "match_id": 461524818
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

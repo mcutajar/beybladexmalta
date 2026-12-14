@@ -164,6 +164,7 @@ final class ChallongeCorrections
                 labels: $standing->labels,
                 matchIds: $standing->matchIds,
                 columns: $columns,
+                participantId: $standing->participantId,
             );
             $found = true;
         }

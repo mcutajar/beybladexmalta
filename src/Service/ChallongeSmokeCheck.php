@@ -4,38 +4,42 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Dto\ChallongeCapture;
 use App\Dto\ChallongeSmokeFinding;
 use App\Dto\ChallongeSmokeReport;
 use App\Exception\ChallongeFetchException;
 
 /**
- * Asks a Challonge module page whether it is still the page this app reads.
+ * Asks a browser capture of a Challonge bracket whether it is still the shape
+ * this app reads.
  *
- * `/module` is an embed endpoint, not a documented API. It has been stable for
- * years and every Challonge embed on the web depends on it, but Challonge owes
- * nobody notice before changing it. Taking that risk is the right call while
- * the official API is unusable; managing it means finding out at the top of an
- * import rather than at row 40 on a Saturday night.
+ * The two documents a capture holds are what Challonge's own bracket page
+ * loads, not a documented API, and Challonge owes nobody notice before
+ * changing them — it rebuilt the page they replaced without any. Managing that
+ * means finding out at the top of an import rather than at row 40 on a
+ * Saturday night, so ChallongeCaptureReader runs this before anything is
+ * parsed or written.
  *
  * So this is a checklist rather than a parse. It reports every expectation,
  * held or not, because on the day something does change the passes either side
- * of the failure are what say how much of the page is still the page we knew.
+ * of the failure are what say how much of the capture is still the shape we
+ * knew.
  *
  * Two of the expectations are prerequisites — there is no reading a tournament
- * out of a bot check — and everything after them is independent, so one broken
- * field does not hide the next.
+ * out of a document that is not JSON — and everything after them is
+ * independent, so one broken field does not hide the next.
  *
  * What it deliberately does not assert is that the bracket has been *played*.
  * A cut that has not started yet, or a match nobody has won, is an ordinary
- * state of a live bracket and not a change in the route. Everything checked
- * here is checked on the stage that orders the event, which is the stage an
- * import cannot do without.
+ * state of a live bracket and not a change in shape. Everything checked here
+ * is checked on the stage that orders the event, which is the stage an import
+ * cannot do without.
  */
 class ChallongeSmokeCheck
 {
-    private const PAGE = 'an HTML page';
+    private const BRACKET = 'a bracket.json that decodes as a JSON object';
 
-    private const STORE = 'a tournament store that decodes as JSON';
+    private const GROUP_STAGE = 'a group_stage.json that decodes as a JSON object listing its groups';
 
     private const TOURNAMENT = 'a tournament with an id and a format';
 
@@ -45,15 +49,15 @@ class ChallongeSmokeCheck
 
     private const MATCH_SHAPE = 'matches carrying an id, two named entrants, the scores and a winner';
 
-    private const STANDINGS = 'a standings table for the stage that orders the event';
+    private const STANDINGS = 'standings for the stage that orders the event';
 
     /**
      * In the order they are looked for, so a report can list the ones it never
      * reached rather than dropping them.
      */
     private const EXPECTATIONS = [
-        self::PAGE,
-        self::STORE,
+        self::BRACKET,
+        self::GROUP_STAGE,
         self::TOURNAMENT,
         self::ROUNDS,
         self::MATCHES,
@@ -62,111 +66,70 @@ class ChallongeSmokeCheck
     ];
 
     /**
-     * The fields an import reads out of a match. `id` earns its place here
-     * rather than in the message alone: ChallongeStoreNormaliser throws
-     * outright on a match without one, which is the bare parse error this
-     * whole check exists to arrive ahead of.
+     * The fields an import reads out of every match, whichever way it names
+     * its players. `id` earns its place here rather than in the message
+     * alone: ChallongeStoreNormaliser throws outright on a match without one,
+     * which is the bare parse error this whole check exists to arrive ahead of.
      */
-    private const MATCH_FIELDS = ['id', 'player1', 'player2', 'scores', 'winner_id'];
+    private const MATCH_FIELDS = ['id', 'scores', 'winner_id'];
 
     private const PLAYERS = ['player1', 'player2'];
 
     /**
-     * What an interstitial says instead of serving the page. Only ever looked
-     * for once the tournament store has already gone missing, so a bracket
-     * whose title happens to contain one of these cannot be mistaken for a bot
-     * check.
+     * @param string $source which bracket this is, for the message an abort is made of
      */
-    private const BOT_CHECK_MARKERS = [
-        'Verifying you are human',
-        'Checking your browser',
-        'cf-browser-verification',
-        'Attention Required! | Cloudflare',
-        'Enable JavaScript and cookies to continue',
-        'Just a moment...',
-        'g-recaptcha',
-        'hcaptcha',
-    ];
-
-    /**
-     * Enough of the response to recognise it by, when it is not a page at all.
-     */
-    private const OPENING_CHARACTERS = 60;
-
-    public function __construct(
-        private ChallongeModuleParser $parser,
-        private ChallongeStandingsParser $standingsParser,
-    ) {
-    }
-
-    /**
-     * @param string $source where the page came from, for the message an abort is made of
-     */
-    public function check(string $html, string $source): ChallongeSmokeReport
+    public function check(string $bracketJson, string $groupStageJson, string $source): ChallongeSmokeReport
     {
-        $page = $this->page($html);
-
-        if ($page->isFailure()) {
-            return ChallongeSmokeReport::stoppedAfter($source, [$page], self::EXPECTATIONS);
-        }
-
         try {
-            $store = $this->parser->readStore($html);
+            $bracket = ChallongeCapture::decode($bracketJson, ChallongeCapture::BRACKET);
         } catch (ChallongeFetchException $exception) {
             return ChallongeSmokeReport::stoppedAfter($source, [
-                $page,
-                ChallongeSmokeFinding::failed(self::STORE, $this->whyTheStoreIsMissing($html, $exception)),
+                ChallongeSmokeFinding::failed(self::BRACKET, 'that '.$exception->getMessage()),
             ], self::EXPECTATIONS);
         }
 
+        $read = ChallongeSmokeFinding::passed(self::BRACKET, sprintf('%d KB carrying %s.', (int) ceil(strlen($bracketJson) / 1024), implode(', ', array_keys($bracket))));
+
+        try {
+            $groupStage = ChallongeCapture::decode($groupStageJson, ChallongeCapture::GROUP_STAGE);
+        } catch (ChallongeFetchException $exception) {
+            return ChallongeSmokeReport::stoppedAfter($source, [
+                $read,
+                ChallongeSmokeFinding::failed(self::GROUP_STAGE, 'that '.$exception->getMessage()),
+            ], self::EXPECTATIONS);
+        }
+
+        $groups = $groupStage['groups'] ?? null;
+
+        if (!is_array($groups) || !array_is_list($groups)) {
+            return ChallongeSmokeReport::stoppedAfter($source, [
+                $read,
+                ChallongeSmokeFinding::failed(self::GROUP_STAGE, sprintf('a document whose "groups" is %s; it holds %s.', get_debug_type($groups), implode(', ', array_keys($groupStage)))),
+            ], self::EXPECTATIONS);
+        }
+
+        $collections = $this->collections($bracket, $groups);
+
         return new ChallongeSmokeReport($source, [
-            $page,
-            ChallongeSmokeFinding::passed(self::STORE, sprintf('a store carrying %s.', implode(', ', array_keys($store)))),
-            $this->tournament($store),
-            $this->rounds($store),
-            $this->matches($store),
-            $this->matchShape($store),
-            $this->standings($store, $html),
+            $read,
+            ChallongeSmokeFinding::passed(self::GROUP_STAGE, [] === $groups ? 'no group stage.' : sprintf('%d %s.', count($groups), 1 === count($groups) ? 'group' : 'groups')),
+            $this->tournament($bracket),
+            $this->rounds($collections[0]),
+            $this->matches($collections[0]),
+            $this->matchShape($collections),
+            $this->standings($collections[0]),
         ]);
     }
 
-    private function page(string $html): ChallongeSmokeFinding
-    {
-        if ('' === trim($html)) {
-            return ChallongeSmokeFinding::failed(self::PAGE, 'an empty response.');
-        }
-
-        if (1 !== preg_match('/<html[\s>]/i', $html)) {
-            return ChallongeSmokeFinding::failed(self::PAGE, sprintf(
-                '%d bytes that are not a document; they open "%s".',
-                strlen($html),
-                $this->opening($html),
-            ));
-        }
-
-        return ChallongeSmokeFinding::passed(self::PAGE, sprintf('%d KB of HTML.', (int) ceil(strlen($html) / 1024)));
-    }
-
-    private function whyTheStoreIsMissing(string $html, ChallongeFetchException $exception): string
-    {
-        foreach (self::BOT_CHECK_MARKERS as $marker) {
-            if (false !== stripos($html, $marker)) {
-                return sprintf('a page that says "%s", which is a bot check standing in for the bracket.', $marker);
-            }
-        }
-
-        return lcfirst($exception->getMessage());
-    }
-
     /**
-     * @param array<string, mixed> $store
+     * @param array<string, mixed> $bracket
      */
-    private function tournament(array $store): ChallongeSmokeFinding
+    private function tournament(array $bracket): ChallongeSmokeFinding
     {
-        $tournament = $store['tournament'] ?? null;
+        $tournament = $bracket['tournament'] ?? null;
 
         if (!is_array($tournament)) {
-            return ChallongeSmokeFinding::failed(self::TOURNAMENT, sprintf('a store whose "tournament" is %s.', get_debug_type($tournament)));
+            return ChallongeSmokeFinding::failed(self::TOURNAMENT, sprintf('a bracket whose "tournament" is %s.', get_debug_type($tournament)));
         }
 
         $id = $tournament['id'] ?? null;
@@ -201,11 +164,11 @@ class ChallongeSmokeCheck
     }
 
     /**
-     * @param array<string, mixed> $store
+     * @param array{string, array<string, mixed>, array<string, mixed>|null} $stage
      */
-    private function rounds(array $store): ChallongeSmokeFinding
+    private function rounds(array $stage): ChallongeSmokeFinding
     {
-        [$label, $collection] = $this->rankingStage($store);
+        [$label, $collection] = $stage;
 
         $rounds = $collection['rounds'] ?? null;
 
@@ -221,11 +184,11 @@ class ChallongeSmokeCheck
     }
 
     /**
-     * @param array<string, mixed> $store
+     * @param array{string, array<string, mixed>, array<string, mixed>|null} $stage
      */
-    private function matches(array $store): ChallongeSmokeFinding
+    private function matches(array $stage): ChallongeSmokeFinding
     {
-        [$label, $collection] = $this->rankingStage($store);
+        [$label, $collection] = $stage;
 
         $byRound = $collection['matches_by_round'] ?? null;
 
@@ -253,71 +216,77 @@ class ChallongeSmokeCheck
      * Mostly this checks presence and type rather than content, because
      * Challonge writes null into an ordinary bracket all the time — a slot
      * nobody has reached yet, a match nobody has won — and a rename is what
-     * this is looking for. The exception is the player objects, which are
-     * checked for being *whole*: ChallongeStoreNormaliser builds the entrant
-     * list out of `id` and `display_name` together and skips a player missing
-     * either, so half an identity costs an entrant and says nothing.
+     * this is looking for. The exception is the players, which are checked for
+     * being *whole*: an entrant is an id and a name together, and half an
+     * identity costs an entrant and says nothing.
      *
-     * @param array<string, mixed> $store
+     * @param non-empty-list<array{string, array<string, mixed>, array<string, mixed>|null}> $collections
      */
-    private function matchShape(array $store): ChallongeSmokeFinding
+    private function matchShape(array $collections): ChallongeSmokeFinding
     {
-        $matches = $this->everyMatch($store);
-
-        if ([] === $matches) {
-            return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, 'a store with no match anywhere in it to read.');
-        }
-
         $decided = 0;
         $contested = 0;
+        $seen = 0;
 
-        foreach ($matches as $position => $match) {
-            $where = $this->whichMatch($match, $position);
+        foreach ($collections as [, $collection]) {
+            $entrants = $collection['participants'] ?? [];
 
-            foreach (self::MATCH_FIELDS as $field) {
-                if (!array_key_exists($field, $match)) {
-                    return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf(
-                        '%s carrying no "%s" field; it holds %s.',
-                        $where,
-                        $field,
-                        implode(', ', array_keys($match)),
-                    ));
-                }
+            if (!is_array($entrants)) {
+                return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf('a stage whose "participants" is %s.', get_debug_type($entrants)));
             }
 
-            if (!is_int($match['id'])) {
-                return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf('%s, whose "id" is %s.', $where, get_debug_type($match['id'])));
-            }
+            foreach ($this->everyMatch($collection) as $position => $match) {
+                ++$seen;
+                $where = $this->whichMatch($match, $position);
 
-            $named = 0;
-
-            foreach (self::PLAYERS as $side) {
-                $problem = $this->player($match[$side], $side, $where);
-
-                if (null !== $problem) {
-                    return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, $problem);
+                foreach (self::MATCH_FIELDS as $field) {
+                    if (!array_key_exists($field, $match)) {
+                        return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf(
+                            '%s carrying no "%s" field; it holds %s.',
+                            $where,
+                            $field,
+                            implode(', ', array_keys($match)),
+                        ));
+                    }
                 }
 
-                $player = $match[$side];
-                $named += is_array($player) && is_int($player['id'] ?? null) ? 1 : 0;
+                if (!is_int($match['id'])) {
+                    return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf('%s, whose "id" is %s.', $where, get_debug_type($match['id'])));
+                }
+
+                $named = 0;
+
+                foreach (self::PLAYERS as $side) {
+                    [$player, $problem] = $this->player($match, $side, $entrants, $where);
+
+                    if (null !== $problem) {
+                        return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, $problem);
+                    }
+
+                    $named += null === $player ? 0 : 1;
+                }
+
+                $contested += 2 === $named ? 1 : 0;
+
+                $winner = $match['winner_id'];
+                $scores = $match['scores'];
+
+                if (null !== $winner && !is_int($winner)) {
+                    return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf('%s, whose "winner_id" is %s.', $where, get_debug_type($winner)));
+                }
+
+                if (null !== $scores && !is_array($scores)) {
+                    return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf('%s, whose "scores" is %s.', $where, get_debug_type($scores)));
+                }
+
+                if (is_int($winner) && is_array($scores) && [] !== $scores) {
+                    ++$decided;
+                }
             }
+        }
 
-            $contested += 2 === $named ? 1 : 0;
-
-            $winner = $match['winner_id'];
-            $scores = $match['scores'];
-
-            if (null !== $winner && !is_int($winner)) {
-                return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf('%s, whose "winner_id" is %s.', $where, get_debug_type($winner)));
-            }
-
-            if (null !== $scores && !is_array($scores)) {
-                return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf('%s, whose "scores" is %s.', $where, get_debug_type($scores)));
-            }
-
-            if (is_int($winner) && is_array($scores) && [] !== $scores) {
-                ++$decided;
-            }
+        if (0 === $seen) {
+            return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, 'a capture with no match anywhere in it to read.');
         }
 
         /*
@@ -328,13 +297,13 @@ class ChallongeSmokeCheck
         if (0 === $contested) {
             return ChallongeSmokeFinding::failed(self::MATCH_SHAPE, sprintf(
                 '%d matches, not one of which names two entrants.',
-                count($matches),
+                $seen,
             ));
         }
 
         return ChallongeSmokeFinding::passed(self::MATCH_SHAPE, sprintf(
             '%d matches: %d name two entrants, %d carry a winner and a scoreline.',
-            count($matches),
+            $seen,
             $contested,
             $decided,
         ));
@@ -344,53 +313,68 @@ class ChallongeSmokeCheck
      * One side of a match: either an empty slot, or an entrant with both
      * halves of an identity.
      *
-     * A slot nobody has reached yet is null in every bracket that has a cut,
-     * so absence is ordinary and says nothing. An object that carries a name
-     * and no numeric id — or an id and no name — is the shape a renamed field
-     * takes, and it is the expensive one: the entrant is skipped, the stage
-     * ends up with fewer participants than it had, and nothing raises a word.
+     * A match in `matches_by_round` names its player by id and the stage's
+     * `participants` map holds the rest; the third-place playoff still carries
+     * the player object itself. An id the map does not hold, or an entrant
+     * with an id and no name, is the shape a renamed field takes — and it is
+     * the expensive one: the entrant is skipped, the stage ends up with fewer
+     * participants than it had, and nothing raises a word.
      *
-     * @return ?string what is wrong with it, or null when nothing is
+     * @param array<string, mixed> $match
+     * @param array<mixed>         $entrants
+     *
+     * @return array{?array<string, mixed>, ?string} the entrant, or null for an empty slot; and what is wrong, if anything
      */
-    private function player(mixed $player, string $side, string $where): ?string
+    private function player(array $match, string $side, array $entrants, string $where): array
     {
-        if (null === $player) {
-            return null;
+        $player = $match[$side] ?? null;
+
+        if (null === $player || [] === $player) {
+            $id = $match[$side.'_id'] ?? null;
+
+            if (null === $id) {
+                return [null, null];
+            }
+
+            if (!is_int($id)) {
+                return [null, sprintf('%s, whose "%s_id" is %s.', $where, $side, get_debug_type($id))];
+            }
+
+            $player = $entrants[(string) $id] ?? null;
+
+            if (!is_array($player)) {
+                return [null, sprintf('%s, whose %s (%d) is not in the stage\'s "participants".', $where, $side, $id)];
+            }
         }
 
         if (!is_array($player)) {
-            return sprintf('%s, whose "%s" is %s.', $where, $side, get_debug_type($player));
+            return [null, sprintf('%s, whose "%s" is %s.', $where, $side, get_debug_type($player))];
         }
 
         $id = $player['id'] ?? null;
         $name = $player['display_name'] ?? null;
 
-        // An unfilled slot, which Challonge also writes as an empty object.
-        if (null === $id && (null === $name || '' === $name)) {
-            return null;
-        }
-
         if (!is_int($id)) {
-            return sprintf(
-                '%s, whose "%s" is named %s but carries no numeric "id"; it holds %s.',
+            return [null, sprintf(
+                '%s, whose %s is named %s but carries no numeric "id"; it holds %s.',
                 $where,
                 $side,
                 is_string($name) ? sprintf('"%s"', $name) : get_debug_type($name),
                 implode(', ', array_keys($player)),
-            );
+            )];
         }
 
         if (!is_string($name) || '' === $name) {
-            return sprintf(
-                '%s, whose "%s" (%d) carries no "display_name"; it holds %s.',
+            return [null, sprintf(
+                '%s, whose %s (%d) carries no "display_name"; it holds %s.',
                 $where,
                 $side,
                 $id,
                 implode(', ', array_keys($player)),
-            );
+            )];
         }
 
-        return null;
+        return [$player, null];
     }
 
     /**
@@ -400,125 +384,122 @@ class ChallongeSmokeCheck
     {
         $id = $match['id'] ?? null;
 
-        return is_int($id) ? sprintf('match %d', $id) : sprintf('match number %d in the payload', $position + 1);
+        return is_int($id) ? sprintf('match %d', $id) : sprintf('match number %d in the capture', $position + 1);
     }
 
     /**
-     * @param array<string, mixed> $store
+     * @param array{string, array<string, mixed>, array<string, mixed>|null} $stage
      */
-    private function standings(array $store, string $html): ChallongeSmokeFinding
+    private function standings(array $stage): ChallongeSmokeFinding
     {
-        [$label, $collection, $isGroup] = $this->rankingStage($store);
+        [$label, , $standings] = $stage;
 
-        /*
-         * A group renders its standings into the store; a stage at the top
-         * level renders them into the page body instead. Which of the two to
-         * look in is the whole of "for the shape the bracket claims to be".
-         */
-        try {
-            $scorecard = $isGroup
-                ? ($collection['scorecard_html'] ?? null)
-                : $this->parser->readScorecard($html);
+        if (null === $standings) {
+            return ChallongeSmokeFinding::failed(self::STANDINGS, sprintf(
+                '%s with no standings at all. A bracket that states no finishing order cannot be ranked.',
+                $label,
+            ));
+        }
 
-            if (!is_string($scorecard) || '' === trim($scorecard)) {
-                return ChallongeSmokeFinding::failed(self::STANDINGS, sprintf(
-                    '%s with no standings table. Challonge renders one only when show_standings=1 is sent, and a bracket that renders none even then cannot be ranked.',
-                    $label,
-                ));
-            }
+        $rows = $standings['rows'] ?? null;
 
-            $rows = $this->standingsParser->parse($scorecard);
-        } catch (ChallongeFetchException $exception) {
-            return ChallongeSmokeFinding::failed(self::STANDINGS, lcfirst($exception->getMessage()));
+        if (!is_array($rows) || !array_is_list($rows)) {
+            return ChallongeSmokeFinding::failed(self::STANDINGS, sprintf('standings for %s whose "rows" is %s.', $label, get_debug_type($rows)));
         }
 
         if ([] === $rows) {
-            return ChallongeSmokeFinding::failed(self::STANDINGS, sprintf(
-                'a standings table for %s that parses to no rows at all; its columns have changed.',
-                $label,
-            ));
+            return ChallongeSmokeFinding::failed(self::STANDINGS, sprintf('standings for %s with no rows in them.', $label));
+        }
+
+        foreach ($rows as $position => $row) {
+            if (!is_array($row) || !is_int($row['rank'] ?? null)) {
+                return ChallongeSmokeFinding::failed(self::STANDINGS, sprintf(
+                    'standings for %s whose row %d carries no whole-number "rank".',
+                    $label,
+                    $position + 1,
+                ));
+            }
         }
 
         return ChallongeSmokeFinding::passed(self::STANDINGS, sprintf('%d rows for %s.', count($rows), $label));
     }
 
     /**
-     * The stage whose standings order the event.
-     *
-     * That is the group stage when the bracket has a cut and the whole bracket
-     * when it does not — the stage an import reads a finishing order from. The
-     * cut is left out on purpose: a cut that has not been played yet is a
-     * bracket mid-event, not a route that has changed.
+     * Every part of the capture that holds matches of its own, with the
+     * standings that rank it: each group in turn, then `bracket.json` — which
+     * is the cut when there are groups and the whole bracket when there are
+     * not. The first is the stage whose standings order the event.
      *
      * ChallongeSnapshot::rankingStage() answers the same question and refuses a
      * bracket with more than one group stage, because there is no rule yet for
      * how pools combine into one order. This takes the first and says nothing,
      * which is not the same thing — but a pools bracket is a bracket we cannot
-     * import rather than a route that has changed, so it is that method's
-     * refusal to raise and not this check's.
+     * import rather than a capture that has changed shape, so it is that
+     * method's refusal to raise and not this check's.
      *
-     * @param array<string, mixed> $store
+     * @param array<string, mixed> $bracket
+     * @param list<mixed>          $groups
      *
-     * @return array{string, array<string, mixed>, bool}
+     * @return non-empty-list<array{string, array<string, mixed>, array<string, mixed>|null}>
      */
-    private function rankingStage(array $store): array
-    {
-        return $this->collections($store)[0];
-    }
-
-    /**
-     * Every part of the store that holds matches of its own: each group in
-     * turn, then the top level — which is the cut when there are groups and
-     * the whole bracket when there are not.
-     *
-     * @param array<string, mixed> $store
-     *
-     * @return non-empty-list<array{string, array<string, mixed>, bool}>
-     */
-    private function collections(array $store): array
+    private function collections(array $bracket, array $groups): array
     {
         $collections = [];
 
-        foreach ($this->onlyArrays($store['groups'] ?? null) as $position => $group) {
+        foreach ($this->onlyArrays($groups) as $position => $group) {
             $name = $group['name'] ?? null;
 
             $collections[] = [
                 is_string($name) && '' !== $name ? sprintf('the group stage "%s"', $name) : sprintf('group stage %d', $position + 1),
                 $group,
-                true,
+                $this->standingsOf($group, 'standings'),
             ];
         }
 
-        $collections[] = [[] === $collections ? 'the bracket' : 'the final stage', $store, false];
+        $collections[] = [
+            [] === $collections ? 'the bracket' : 'the final stage',
+            $bracket,
+            $this->standingsOf($bracket, 'module_standings'),
+        ];
 
         return $collections;
     }
 
     /**
-     * @param array<string, mixed> $store
+     * @param array<string, mixed> $collection
+     *
+     * @return ?array<string, mixed>
+     */
+    private function standingsOf(array $collection, string $key): ?array
+    {
+        $standings = $collection[$key] ?? null;
+
+        return is_array($standings) ? $standings : null;
+    }
+
+    /**
+     * @param array<string, mixed> $collection
      *
      * @return list<array<string, mixed>>
      */
-    private function everyMatch(array $store): array
+    private function everyMatch(array $collection): array
     {
         $matches = [];
 
-        foreach ($this->collections($store) as [, $collection]) {
-            foreach ($this->onlyArrays($collection['matches_by_round'] ?? null) as $round) {
-                foreach ($this->onlyArrays($round) as $match) {
-                    $matches[] = $match;
-                }
-            }
-
-            foreach ($this->onlyArrays($collection['consolation_matches'] ?? null) as $match) {
+        foreach ($this->onlyArrays($collection['matches_by_round'] ?? null) as $round) {
+            foreach ($this->onlyArrays($round) as $match) {
                 $matches[] = $match;
             }
+        }
 
-            $thirdPlace = $collection['third_place_match'] ?? null;
+        foreach ($this->onlyArrays($collection['consolation_matches'] ?? null) as $match) {
+            $matches[] = $match;
+        }
 
-            if (is_array($thirdPlace)) {
-                $matches[] = $thirdPlace;
-            }
+        $thirdPlace = $collection['third_place_match'] ?? null;
+
+        if (is_array($thirdPlace)) {
+            $matches[] = $thirdPlace;
         }
 
         return $matches;
@@ -548,12 +529,5 @@ class ChallongeSmokeCheck
         }
 
         return $arrays;
-    }
-
-    private function opening(string $html): string
-    {
-        $opening = trim((string) preg_replace('/\s+/', ' ', substr($html, 0, self::OPENING_CHARACTERS)));
-
-        return strlen($html) > self::OPENING_CHARACTERS ? $opening.'…' : $opening;
     }
 }
