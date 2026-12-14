@@ -5,6 +5,31 @@ Generated from the commit history by [git-cliff](https://git-cliff.org):
 `make release` rewrites it as part of cutting a version, and `make changelog`
 does it on demand. It is not edited by hand.
 
+## [1.9.0](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.9.0) - 2026-12-14
+
+### Features
+
+- Support unranked team tournaments ([d91a090](https://github.com/mcutajar/beybladexmalta/commit/d91a090e2ac67ac841a2e49b76c53da0f0571111))
+
+### Fixes
+
+- Refuse a second team for one blader in an unranked event ([41e202a](https://github.com/mcutajar/beybladexmalta/commit/41e202a8d230e474e526daac890da8fe114e4871))
+- Stop the unranked 2v2 notice promising archived matches ([67f7339](https://github.com/mcutajar/beybladexmalta/commit/67f733925d9cfc11a99caf5754cab0c58b8e58db))
+
+### Documentation
+
+- Explain --team with --unranked in the command help ([1bbe0cf](https://github.com/mcutajar/beybladexmalta/commit/1bbe0cfbd9a405609525c76db064ddb6ec4acfcc))
+
+### Testing
+
+- Allow tied Challonge ranks in corpus checks ([2b2dff2](https://github.com/mcutajar/beybladexmalta/commit/2b2dff2ff6ccad2adb805288f3688cb493c008fc))
+- Replay an unranked team event from its snapshot ([7753f02](https://github.com/mcutajar/beybladexmalta/commit/7753f02004c96482c1b3d0ff01504640a7155ece))
+
+### Other
+
+- Record tournament results through November 1 ([ce66b10](https://github.com/mcutajar/beybladexmalta/commit/ce66b106dd220f6f8d187ce549a0fae40cabaed5))
+- Preserve November tournament imports and archives ([022fb9f](https://github.com/mcutajar/beybladexmalta/commit/022fb9fb836d9e2d1d174cc43d4c606dc7205580))
+
 ## [1.8.2](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.8.2) - 2026-10-24
 
 ### Fixes
