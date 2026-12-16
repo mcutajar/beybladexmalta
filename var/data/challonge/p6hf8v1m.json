@@ -1,0 +1,2046 @@
+{
+    "version": 1,
+    "slug": "p6hf8v1m",
+    "source_url": "https://challonge.com/p6hf8v1m",
+    "fetched_at": "2026-12-16T13:07:52+00:00",
+    "tournament": {
+        "id": 18821314,
+        "type": "single elimination",
+        "state": "complete",
+        "is_team": false
+    },
+    "stages": [
+        {
+            "kind": "group",
+            "name": "Group A",
+            "format": "swiss",
+            "rounds": [
+                {
+                    "number": 1,
+                    "title": "Round 1"
+                },
+                {
+                    "number": 2,
+                    "title": "Round 2"
+                },
+                {
+                    "number": 3,
+                    "title": "Round 3"
+                },
+                {
+                    "number": 4,
+                    "title": "Round 4"
+                },
+                {
+                    "number": 5,
+                    "title": "Round 5"
+                }
+            ],
+            "participants": [
+                {
+                    "id": 50301395,
+                    "participant_id": 310688895,
+                    "seed": 1,
+                    "name": "markinu (invitation pending)"
+                },
+                {
+                    "id": 50301396,
+                    "participant_id": 310688909,
+                    "seed": 2,
+                    "name": "BELTI"
+                },
+                {
+                    "id": 50301397,
+                    "participant_id": 310688911,
+                    "seed": 3,
+                    "name": "Privv (invitation pending)"
+                },
+                {
+                    "id": 50301398,
+                    "participant_id": 310688924,
+                    "seed": 4,
+                    "name": "Southboy15"
+                },
+                {
+                    "id": 50301399,
+                    "participant_id": 310688926,
+                    "seed": 5,
+                    "name": "Myers (invitation pending)"
+                },
+                {
+                    "id": 50301400,
+                    "participant_id": 310688928,
+                    "seed": 6,
+                    "name": "Danjel (invitation pending)"
+                },
+                {
+                    "id": 50301401,
+                    "participant_id": 310688939,
+                    "seed": 7,
+                    "name": "Amanda (invitation pending)"
+                },
+                {
+                    "id": 50301402,
+                    "participant_id": 310688965,
+                    "seed": 8,
+                    "name": "gilio"
+                },
+                {
+                    "id": 50301403,
+                    "participant_id": 310689013,
+                    "seed": 9,
+                    "name": "marku legend"
+                },
+                {
+                    "id": 50301404,
+                    "participant_id": 310689019,
+                    "seed": 10,
+                    "name": "rip and burst"
+                },
+                {
+                    "id": 50301405,
+                    "participant_id": 310689023,
+                    "seed": 11,
+                    "name": "ralph"
+                },
+                {
+                    "id": 50301406,
+                    "participant_id": 310689026,
+                    "seed": 12,
+                    "name": "xspeedakx"
+                },
+                {
+                    "id": 50301407,
+                    "participant_id": 310689029,
+                    "seed": 13,
+                    "name": "martha"
+                },
+                {
+                    "id": 50301408,
+                    "participant_id": 310689031,
+                    "seed": 14,
+                    "name": "rexXtreme"
+                },
+                {
+                    "id": 50301409,
+                    "participant_id": 310689037,
+                    "seed": 15,
+                    "name": "Beast blade"
+                },
+                {
+                    "id": 50301410,
+                    "participant_id": 310689043,
+                    "seed": 16,
+                    "name": "GUZMAN93"
+                },
+                {
+                    "id": 50301411,
+                    "participant_id": 310689047,
+                    "seed": 17,
+                    "name": "otrebor"
+                },
+                {
+                    "id": 50301412,
+                    "participant_id": 310689050,
+                    "seed": 18,
+                    "name": "federico"
+                }
+            ],
+            "matches": [
+                {
+                    "id": 481639973,
+                    "round": 1,
+                    "identifier": "A",
+                    "state": "complete",
+                    "player1": 50301395,
+                    "player2": 50301404,
+                    "games": [
+                        [
+                            7,
+                            3
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        3
+                    ],
+                    "winner": 50301395,
+                    "loser": 50301404,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639974,
+                    "round": 1,
+                    "identifier": "B",
+                    "state": "complete",
+                    "player1": 50301396,
+                    "player2": 50301405,
+                    "games": [
+                        [
+                            7,
+                            0
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        0
+                    ],
+                    "winner": 50301396,
+                    "loser": 50301405,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639975,
+                    "round": 1,
+                    "identifier": "C",
+                    "state": "complete",
+                    "player1": 50301397,
+                    "player2": 50301406,
+                    "games": [
+                        [
+                            7,
+                            1
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        1
+                    ],
+                    "winner": 50301397,
+                    "loser": 50301406,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639976,
+                    "round": 1,
+                    "identifier": "D",
+                    "state": "complete",
+                    "player1": 50301398,
+                    "player2": 50301407,
+                    "games": [
+                        [
+                            7,
+                            4
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        4
+                    ],
+                    "winner": 50301398,
+                    "loser": 50301407,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639977,
+                    "round": 1,
+                    "identifier": "E",
+                    "state": "complete",
+                    "player1": 50301399,
+                    "player2": 50301408,
+                    "games": [
+                        [
+                            7,
+                            0
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        0
+                    ],
+                    "winner": 50301399,
+                    "loser": 50301408,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639978,
+                    "round": 1,
+                    "identifier": "F",
+                    "state": "complete",
+                    "player1": 50301400,
+                    "player2": 50301409,
+                    "games": [
+                        [
+                            7,
+                            2
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        2
+                    ],
+                    "winner": 50301400,
+                    "loser": 50301409,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639979,
+                    "round": 1,
+                    "identifier": "G",
+                    "state": "complete",
+                    "player1": 50301401,
+                    "player2": 50301410,
+                    "games": [
+                        [
+                            8,
+                            0
+                        ]
+                    ],
+                    "score": [
+                        8,
+                        0
+                    ],
+                    "winner": 50301401,
+                    "loser": 50301410,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639980,
+                    "round": 1,
+                    "identifier": "H",
+                    "state": "complete",
+                    "player1": 50301402,
+                    "player2": 50301411,
+                    "games": [
+                        [
+                            8,
+                            2
+                        ]
+                    ],
+                    "score": [
+                        8,
+                        2
+                    ],
+                    "winner": 50301402,
+                    "loser": 50301411,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481639981,
+                    "round": 1,
+                    "identifier": "I",
+                    "state": "complete",
+                    "player1": 50301403,
+                    "player2": 50301412,
+                    "games": [
+                        [
+                            5,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        5,
+                        7
+                    ],
+                    "winner": 50301412,
+                    "loser": 50301403,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642639,
+                    "round": 2,
+                    "identifier": "J",
+                    "state": "complete",
+                    "player1": 50301395,
+                    "player2": 50301399,
+                    "games": [
+                        [
+                            7,
+                            3
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        3
+                    ],
+                    "winner": 50301395,
+                    "loser": 50301399,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642640,
+                    "round": 2,
+                    "identifier": "K",
+                    "state": "complete",
+                    "player1": 50301396,
+                    "player2": 50301400,
+                    "games": [
+                        [
+                            8,
+                            2
+                        ]
+                    ],
+                    "score": [
+                        8,
+                        2
+                    ],
+                    "winner": 50301396,
+                    "loser": 50301400,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642641,
+                    "round": 2,
+                    "identifier": "L",
+                    "state": "complete",
+                    "player1": 50301397,
+                    "player2": 50301401,
+                    "games": [
+                        [
+                            5,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        5,
+                        8
+                    ],
+                    "winner": 50301401,
+                    "loser": 50301397,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642642,
+                    "round": 2,
+                    "identifier": "M",
+                    "state": "complete",
+                    "player1": 50301398,
+                    "player2": 50301402,
+                    "games": [
+                        [
+                            9,
+                            5
+                        ]
+                    ],
+                    "score": [
+                        9,
+                        5
+                    ],
+                    "winner": 50301398,
+                    "loser": 50301402,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642643,
+                    "round": 2,
+                    "identifier": "N",
+                    "state": "complete",
+                    "player1": 50301412,
+                    "player2": 50301411,
+                    "games": [
+                        [
+                            6,
+                            9
+                        ]
+                    ],
+                    "score": [
+                        6,
+                        9
+                    ],
+                    "winner": 50301411,
+                    "loser": 50301412,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642644,
+                    "round": 2,
+                    "identifier": "O",
+                    "state": "complete",
+                    "player1": 50301403,
+                    "player2": 50301407,
+                    "games": [
+                        [
+                            5,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        5,
+                        7
+                    ],
+                    "winner": 50301407,
+                    "loser": 50301403,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642645,
+                    "round": 2,
+                    "identifier": "P",
+                    "state": "complete",
+                    "player1": 50301404,
+                    "player2": 50301408,
+                    "games": [
+                        [
+                            7,
+                            5
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        5
+                    ],
+                    "winner": 50301404,
+                    "loser": 50301408,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642646,
+                    "round": 2,
+                    "identifier": "Q",
+                    "state": "complete",
+                    "player1": 50301405,
+                    "player2": 50301409,
+                    "games": [
+                        [
+                            2,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        2,
+                        8
+                    ],
+                    "winner": 50301409,
+                    "loser": 50301405,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481642647,
+                    "round": 2,
+                    "identifier": "R",
+                    "state": "complete",
+                    "player1": 50301406,
+                    "player2": 50301410,
+                    "games": [
+                        [
+                            5,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        5,
+                        7
+                    ],
+                    "winner": 50301410,
+                    "loser": 50301406,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644673,
+                    "round": 3,
+                    "identifier": "S",
+                    "state": "complete",
+                    "player1": 50301395,
+                    "player2": 50301398,
+                    "games": [
+                        [
+                            7,
+                            5
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        5
+                    ],
+                    "winner": 50301395,
+                    "loser": 50301398,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644674,
+                    "round": 3,
+                    "identifier": "T",
+                    "state": "complete",
+                    "player1": 50301396,
+                    "player2": 50301401,
+                    "games": [
+                        [
+                            9,
+                            1
+                        ]
+                    ],
+                    "score": [
+                        9,
+                        1
+                    ],
+                    "winner": 50301396,
+                    "loser": 50301401,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644675,
+                    "round": 3,
+                    "identifier": "U",
+                    "state": "complete",
+                    "player1": 50301400,
+                    "player2": 50301404,
+                    "games": [
+                        [
+                            6,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        6,
+                        8
+                    ],
+                    "winner": 50301404,
+                    "loser": 50301400,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644676,
+                    "round": 3,
+                    "identifier": "V",
+                    "state": "complete",
+                    "player1": 50301402,
+                    "player2": 50301407,
+                    "games": [
+                        [
+                            7,
+                            1
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        1
+                    ],
+                    "winner": 50301402,
+                    "loser": 50301407,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644677,
+                    "round": 3,
+                    "identifier": "W",
+                    "state": "complete",
+                    "player1": 50301411,
+                    "player2": 50301409,
+                    "games": [
+                        [
+                            9,
+                            4
+                        ]
+                    ],
+                    "score": [
+                        9,
+                        4
+                    ],
+                    "winner": 50301411,
+                    "loser": 50301409,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644678,
+                    "round": 3,
+                    "identifier": "X",
+                    "state": "complete",
+                    "player1": 50301397,
+                    "player2": 50301410,
+                    "games": [
+                        [
+                            7,
+                            4
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        4
+                    ],
+                    "winner": 50301397,
+                    "loser": 50301410,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644679,
+                    "round": 3,
+                    "identifier": "Y",
+                    "state": "complete",
+                    "player1": 50301399,
+                    "player2": 50301412,
+                    "games": [
+                        [
+                            0,
+                            9
+                        ]
+                    ],
+                    "score": [
+                        0,
+                        9
+                    ],
+                    "winner": 50301412,
+                    "loser": 50301399,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644680,
+                    "round": 3,
+                    "identifier": "Z",
+                    "state": "complete",
+                    "player1": 50301403,
+                    "player2": 50301406,
+                    "games": [
+                        [
+                            7,
+                            2
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        2
+                    ],
+                    "winner": 50301403,
+                    "loser": 50301406,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481644681,
+                    "round": 3,
+                    "identifier": "AA",
+                    "state": "complete",
+                    "player1": 50301408,
+                    "player2": 50301405,
+                    "games": [
+                        [
+                            4,
+                            9
+                        ]
+                    ],
+                    "score": [
+                        4,
+                        9
+                    ],
+                    "winner": 50301405,
+                    "loser": 50301408,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646470,
+                    "round": 4,
+                    "identifier": "AB",
+                    "state": "complete",
+                    "player1": 50301395,
+                    "player2": 50301396,
+                    "games": [
+                        [
+                            3,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        3,
+                        7
+                    ],
+                    "winner": 50301396,
+                    "loser": 50301395,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646471,
+                    "round": 4,
+                    "identifier": "AC",
+                    "state": "complete",
+                    "player1": 50301404,
+                    "player2": 50301398,
+                    "games": [
+                        [
+                            9,
+                            2
+                        ]
+                    ],
+                    "score": [
+                        9,
+                        2
+                    ],
+                    "winner": 50301404,
+                    "loser": 50301398,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646472,
+                    "round": 4,
+                    "identifier": "AD",
+                    "state": "complete",
+                    "player1": 50301402,
+                    "player2": 50301397,
+                    "games": [
+                        [
+                            4,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        4,
+                        7
+                    ],
+                    "winner": 50301397,
+                    "loser": 50301402,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646473,
+                    "round": 4,
+                    "identifier": "AE",
+                    "state": "complete",
+                    "player1": 50301412,
+                    "player2": 50301401,
+                    "games": [
+                        [
+                            3,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        3,
+                        8
+                    ],
+                    "winner": 50301401,
+                    "loser": 50301412,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646474,
+                    "round": 4,
+                    "identifier": "AF",
+                    "state": "complete",
+                    "player1": 50301411,
+                    "player2": 50301408,
+                    "games": [
+                        [
+                            8,
+                            0
+                        ]
+                    ],
+                    "score": [
+                        8,
+                        0
+                    ],
+                    "winner": 50301411,
+                    "loser": 50301408,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646475,
+                    "round": 4,
+                    "identifier": "AG",
+                    "state": "complete",
+                    "player1": 50301409,
+                    "player2": 50301399,
+                    "games": [
+                        [
+                            7,
+                            2
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        2
+                    ],
+                    "winner": 50301409,
+                    "loser": 50301399,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646476,
+                    "round": 4,
+                    "identifier": "AH",
+                    "state": "complete",
+                    "player1": 50301403,
+                    "player2": 50301400,
+                    "games": [
+                        [
+                            8,
+                            1
+                        ]
+                    ],
+                    "score": [
+                        8,
+                        1
+                    ],
+                    "winner": 50301403,
+                    "loser": 50301400,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646477,
+                    "round": 4,
+                    "identifier": "AI",
+                    "state": "complete",
+                    "player1": 50301410,
+                    "player2": 50301407,
+                    "games": [
+                        [
+                            8,
+                            4
+                        ]
+                    ],
+                    "score": [
+                        8,
+                        4
+                    ],
+                    "winner": 50301410,
+                    "loser": 50301407,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481646478,
+                    "round": 4,
+                    "identifier": "AJ",
+                    "state": "complete",
+                    "player1": 50301405,
+                    "player2": 50301406,
+                    "games": [
+                        [
+                            7,
+                            3
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        3
+                    ],
+                    "winner": 50301405,
+                    "loser": 50301406,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649231,
+                    "round": 5,
+                    "identifier": "AK",
+                    "state": "complete",
+                    "player1": 50301396,
+                    "player2": 50301397,
+                    "games": [
+                        [
+                            5,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        5,
+                        7
+                    ],
+                    "winner": 50301397,
+                    "loser": 50301396,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649232,
+                    "round": 5,
+                    "identifier": "AL",
+                    "state": "complete",
+                    "player1": 50301411,
+                    "player2": 50301395,
+                    "games": [
+                        [
+                            3,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        3,
+                        8
+                    ],
+                    "winner": 50301395,
+                    "loser": 50301411,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649233,
+                    "round": 5,
+                    "identifier": "AM",
+                    "state": "complete",
+                    "player1": 50301404,
+                    "player2": 50301401,
+                    "games": [
+                        [
+                            6,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        6,
+                        7
+                    ],
+                    "winner": 50301401,
+                    "loser": 50301404,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649234,
+                    "round": 5,
+                    "identifier": "AN",
+                    "state": "complete",
+                    "player1": 50301410,
+                    "player2": 50301398,
+                    "games": [
+                        [
+                            3,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        3,
+                        8
+                    ],
+                    "winner": 50301398,
+                    "loser": 50301410,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649235,
+                    "round": 5,
+                    "identifier": "AO",
+                    "state": "complete",
+                    "player1": 50301403,
+                    "player2": 50301402,
+                    "games": [
+                        [
+                            8,
+                            4
+                        ]
+                    ],
+                    "score": [
+                        8,
+                        4
+                    ],
+                    "winner": 50301403,
+                    "loser": 50301402,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649236,
+                    "round": 5,
+                    "identifier": "AP",
+                    "state": "complete",
+                    "player1": 50301409,
+                    "player2": 50301412,
+                    "games": [
+                        [
+                            9,
+                            6
+                        ]
+                    ],
+                    "score": [
+                        9,
+                        6
+                    ],
+                    "winner": 50301409,
+                    "loser": 50301412,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649237,
+                    "round": 5,
+                    "identifier": "AQ",
+                    "state": "complete",
+                    "player1": 50301405,
+                    "player2": 50301407,
+                    "games": [
+                        [
+                            7,
+                            4
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        4
+                    ],
+                    "winner": 50301405,
+                    "loser": 50301407,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649238,
+                    "round": 5,
+                    "identifier": "AR",
+                    "state": "complete",
+                    "player1": 50301399,
+                    "player2": 50301400,
+                    "games": [
+                        [
+                            4,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        4,
+                        8
+                    ],
+                    "winner": 50301400,
+                    "loser": 50301399,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481649239,
+                    "round": 5,
+                    "identifier": "AS",
+                    "state": "complete",
+                    "player1": 50301408,
+                    "player2": 50301406,
+                    "games": [
+                        [
+                            5,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        5,
+                        8
+                    ],
+                    "winner": 50301406,
+                    "loser": 50301408,
+                    "forfeited": false,
+                    "consolation": false
+                }
+            ],
+            "standings": [
+                {
+                    "rank": 1,
+                    "name": "BELTI",
+                    "challonge_user": "BELTI",
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639974,
+                        481642640,
+                        481644674,
+                        481646470,
+                        481649231
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "4",
+                        "losses": "1",
+                        "ties": "0",
+                        "game_wins": "4",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "4.0",
+                        "median buchholz": "11.0",
+                        "points difference": "23",
+                        "points scored": "36",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301396
+                },
+                {
+                    "rank": 2,
+                    "name": "markinu (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639973,
+                        481642639,
+                        481644673,
+                        481646470,
+                        481649232
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "4",
+                        "losses": "1",
+                        "ties": "0",
+                        "game_wins": "4",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "4.0",
+                        "median buchholz": "9.0",
+                        "points difference": "11",
+                        "points scored": "32",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301395
+                },
+                {
+                    "rank": 3,
+                    "name": "Amanda (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639979,
+                        481642641,
+                        481644674,
+                        481646473,
+                        481649233
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "4",
+                        "losses": "1",
+                        "ties": "0",
+                        "game_wins": "4",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "4.0",
+                        "median buchholz": "9.0",
+                        "points difference": "9",
+                        "points scored": "32",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301401
+                },
+                {
+                    "rank": 4,
+                    "name": "Privv (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639975,
+                        481642641,
+                        481644678,
+                        481646472,
+                        481649231
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "4",
+                        "losses": "1",
+                        "ties": "0",
+                        "game_wins": "4",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "4.0",
+                        "median buchholz": "8.0",
+                        "points difference": "11",
+                        "points scored": "33",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301397
+                },
+                {
+                    "rank": 5,
+                    "name": "rip and burst",
+                    "challonge_user": null,
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639973,
+                        481642645,
+                        481644675,
+                        481646471,
+                        481649233
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "3",
+                        "losses": "2",
+                        "ties": "0",
+                        "game_wins": "3",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "3.0",
+                        "median buchholz": "9.0",
+                        "points difference": "6",
+                        "points scored": "33",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301404
+                },
+                {
+                    "rank": 6,
+                    "name": "otrebor",
+                    "challonge_user": null,
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639980,
+                        481642643,
+                        481644677,
+                        481646474,
+                        481649232
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "3",
+                        "losses": "2",
+                        "ties": "0",
+                        "game_wins": "3",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "3.0",
+                        "median buchholz": "7.0",
+                        "points difference": "5",
+                        "points scored": "31",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301411
+                },
+                {
+                    "rank": 7,
+                    "name": "Beast blade",
+                    "challonge_user": null,
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639978,
+                        481642646,
+                        481644677,
+                        481646475,
+                        481649236
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "3",
+                        "losses": "2",
+                        "ties": "0",
+                        "game_wins": "3",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "3.0",
+                        "median buchholz": "7.0",
+                        "points difference": "4",
+                        "points scored": "30",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301409
+                },
+                {
+                    "rank": 8,
+                    "name": "Southboy15",
+                    "challonge_user": "Southboy15",
+                    "labels": [
+                        "advanced"
+                    ],
+                    "match_ids": [
+                        481639976,
+                        481642642,
+                        481644673,
+                        481646471,
+                        481649234
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "3",
+                        "losses": "2",
+                        "ties": "0",
+                        "game_wins": "3",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "3.0",
+                        "median buchholz": "7.0",
+                        "points difference": "3",
+                        "points scored": "31",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301398
+                },
+                {
+                    "rank": 9,
+                    "name": "marku legend",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639981,
+                        481642644,
+                        481644680,
+                        481646476,
+                        481649235
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "3",
+                        "losses": "2",
+                        "ties": "0",
+                        "game_wins": "3",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "3.0",
+                        "median buchholz": "5.0",
+                        "points difference": "12",
+                        "points scored": "33",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301403
+                },
+                {
+                    "rank": 10,
+                    "name": "ralph",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639974,
+                        481642646,
+                        481644681,
+                        481646478,
+                        481649237
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "3",
+                        "losses": "2",
+                        "ties": "0",
+                        "game_wins": "3",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "3.0",
+                        "median buchholz": "5.0",
+                        "points difference": "-1",
+                        "points scored": "25",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301405
+                },
+                {
+                    "rank": 11,
+                    "name": "gilio",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639980,
+                        481642642,
+                        481644676,
+                        481646472,
+                        481649235
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "2",
+                        "losses": "3",
+                        "ties": "0",
+                        "game_wins": "2",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "2.0",
+                        "median buchholz": "9.0",
+                        "points difference": "1",
+                        "points scored": "28",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301402
+                },
+                {
+                    "rank": 12,
+                    "name": "federico",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639981,
+                        481642643,
+                        481644679,
+                        481646473,
+                        481649236
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "2",
+                        "losses": "3",
+                        "ties": "0",
+                        "game_wins": "2",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "2.0",
+                        "median buchholz": "9.0",
+                        "points difference": "0",
+                        "points scored": "31",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301412
+                },
+                {
+                    "rank": 13,
+                    "name": "Danjel (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639978,
+                        481642640,
+                        481644675,
+                        481646476,
+                        481649238
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "2",
+                        "losses": "3",
+                        "ties": "0",
+                        "game_wins": "2",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "2.0",
+                        "median buchholz": "9.0",
+                        "points difference": "-6",
+                        "points scored": "24",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301400
+                },
+                {
+                    "rank": 14,
+                    "name": "GUZMAN93",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639979,
+                        481642647,
+                        481644678,
+                        481646477,
+                        481649234
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "2",
+                        "losses": "3",
+                        "ties": "0",
+                        "game_wins": "2",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "2.0",
+                        "median buchholz": "8.0",
+                        "points difference": "-10",
+                        "points scored": "22",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301410
+                },
+                {
+                    "rank": 15,
+                    "name": "martha",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639976,
+                        481642644,
+                        481644676,
+                        481646477,
+                        481649237
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "1",
+                        "losses": "4",
+                        "ties": "0",
+                        "game_wins": "1",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "1.0",
+                        "median buchholz": "8.0",
+                        "points difference": "-14",
+                        "points scored": "20",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301407
+                },
+                {
+                    "rank": 16,
+                    "name": "xspeedakx",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639975,
+                        481642647,
+                        481644680,
+                        481646478,
+                        481649239
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "1",
+                        "losses": "4",
+                        "ties": "0",
+                        "game_wins": "1",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "1.0",
+                        "median buchholz": "8.0",
+                        "points difference": "-14",
+                        "points scored": "19",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301406
+                },
+                {
+                    "rank": 17,
+                    "name": "Myers (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639977,
+                        481642639,
+                        481644679,
+                        481646475,
+                        481649238
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "1",
+                        "losses": "4",
+                        "ties": "0",
+                        "game_wins": "1",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "1.0",
+                        "median buchholz": "7.0",
+                        "points difference": "-15",
+                        "points scored": "16",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301399
+                },
+                {
+                    "rank": 18,
+                    "name": "rexXtreme",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481639977,
+                        481642645,
+                        481644681,
+                        481646474,
+                        481649239
+                    ],
+                    "columns": {
+                        "played": "5",
+                        "remaining": "0",
+                        "wins": "0",
+                        "losses": "5",
+                        "ties": "0",
+                        "game_wins": "0",
+                        "game_ties": "0",
+                        "byes": "0",
+                        "tie_break_points": "0",
+                        "custom": "0.0",
+                        "median buchholz": "7.0",
+                        "points difference": "-25",
+                        "points scored": "14",
+                        "match wins vs tied": "0"
+                    },
+                    "participant_id": 50301408
+                }
+            ]
+        },
+        {
+            "kind": "final",
+            "name": null,
+            "format": "single elimination",
+            "rounds": [
+                {
+                    "number": 1,
+                    "title": "Round 1"
+                },
+                {
+                    "number": 2,
+                    "title": "Semifinals"
+                },
+                {
+                    "number": 3,
+                    "title": "Finals"
+                }
+            ],
+            "participants": [
+                {
+                    "id": 310688909,
+                    "participant_id": null,
+                    "seed": 1,
+                    "name": "BELTI"
+                },
+                {
+                    "id": 310688895,
+                    "participant_id": null,
+                    "seed": 2,
+                    "name": "markinu (invitation pending)"
+                },
+                {
+                    "id": 310688939,
+                    "participant_id": null,
+                    "seed": 3,
+                    "name": "Amanda (invitation pending)"
+                },
+                {
+                    "id": 310688911,
+                    "participant_id": null,
+                    "seed": 4,
+                    "name": "Privv (invitation pending)"
+                },
+                {
+                    "id": 310689019,
+                    "participant_id": null,
+                    "seed": 5,
+                    "name": "rip and burst"
+                },
+                {
+                    "id": 310689047,
+                    "participant_id": null,
+                    "seed": 6,
+                    "name": "otrebor"
+                },
+                {
+                    "id": 310689037,
+                    "participant_id": null,
+                    "seed": 7,
+                    "name": "Beast blade"
+                },
+                {
+                    "id": 310688924,
+                    "participant_id": null,
+                    "seed": 8,
+                    "name": "Southboy15"
+                }
+            ],
+            "matches": [
+                {
+                    "id": 481651421,
+                    "round": 1,
+                    "identifier": "A",
+                    "state": "complete",
+                    "player1": 310688909,
+                    "player2": 310688924,
+                    "games": [
+                        [
+                            7,
+                            4
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        4
+                    ],
+                    "winner": 310688909,
+                    "loser": 310688924,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481651422,
+                    "round": 1,
+                    "identifier": "B",
+                    "state": "complete",
+                    "player1": 310688911,
+                    "player2": 310689019,
+                    "games": [
+                        [
+                            7,
+                            0
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        0
+                    ],
+                    "winner": 310688911,
+                    "loser": 310689019,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481651423,
+                    "round": 1,
+                    "identifier": "C",
+                    "state": "complete",
+                    "player1": 310688895,
+                    "player2": 310689037,
+                    "games": [
+                        [
+                            0,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        0,
+                        8
+                    ],
+                    "winner": 310689037,
+                    "loser": 310688895,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481651424,
+                    "round": 1,
+                    "identifier": "D",
+                    "state": "complete",
+                    "player1": 310688939,
+                    "player2": 310689047,
+                    "games": [
+                        [
+                            6,
+                            7
+                        ]
+                    ],
+                    "score": [
+                        6,
+                        7
+                    ],
+                    "winner": 310689047,
+                    "loser": 310688939,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481651425,
+                    "round": 2,
+                    "identifier": "E",
+                    "state": "complete",
+                    "player1": 310688909,
+                    "player2": 310688911,
+                    "games": [
+                        [
+                            7,
+                            5
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        5
+                    ],
+                    "winner": 310688909,
+                    "loser": 310688911,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481651426,
+                    "round": 2,
+                    "identifier": "F",
+                    "state": "complete",
+                    "player1": 310689037,
+                    "player2": 310689047,
+                    "games": [
+                        [
+                            7,
+                            6
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        6
+                    ],
+                    "winner": 310689037,
+                    "loser": 310689047,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481651427,
+                    "round": 3,
+                    "identifier": "G",
+                    "state": "complete",
+                    "player1": 310688909,
+                    "player2": 310689037,
+                    "games": [
+                        [
+                            7,
+                            5
+                        ]
+                    ],
+                    "score": [
+                        7,
+                        5
+                    ],
+                    "winner": 310688909,
+                    "loser": 310689037,
+                    "forfeited": false,
+                    "consolation": false
+                },
+                {
+                    "id": 481651428,
+                    "round": 0,
+                    "identifier": "3P",
+                    "state": "complete",
+                    "player1": 310688911,
+                    "player2": 310689047,
+                    "games": [
+                        [
+                            4,
+                            8
+                        ]
+                    ],
+                    "score": [
+                        4,
+                        8
+                    ],
+                    "winner": 310689047,
+                    "loser": 310688911,
+                    "forfeited": false,
+                    "consolation": true
+                }
+            ],
+            "standings": [
+                {
+                    "rank": 1,
+                    "name": "BELTI",
+                    "challonge_user": "BELTI",
+                    "labels": [],
+                    "match_ids": [
+                        481651421,
+                        481651425,
+                        481651427
+                    ],
+                    "columns": [],
+                    "participant_id": 310688909
+                },
+                {
+                    "rank": 2,
+                    "name": "Beast blade",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481651423,
+                        481651426,
+                        481651427
+                    ],
+                    "columns": [],
+                    "participant_id": 310689037
+                },
+                {
+                    "rank": 3,
+                    "name": "otrebor",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481651424,
+                        481651426,
+                        481651428
+                    ],
+                    "columns": [],
+                    "participant_id": 310689047
+                },
+                {
+                    "rank": 4,
+                    "name": "Privv (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481651422,
+                        481651425,
+                        481651428
+                    ],
+                    "columns": [],
+                    "participant_id": 310688911
+                },
+                {
+                    "rank": 5,
+                    "name": "Amanda (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481651424
+                    ],
+                    "columns": [],
+                    "participant_id": 310688939
+                },
+                {
+                    "rank": 5,
+                    "name": "markinu (invitation pending)",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481651423
+                    ],
+                    "columns": [],
+                    "participant_id": 310688895
+                },
+                {
+                    "rank": 5,
+                    "name": "rip and burst",
+                    "challonge_user": null,
+                    "labels": [],
+                    "match_ids": [
+                        481651422
+                    ],
+                    "columns": [],
+                    "participant_id": 310689019
+                },
+                {
+                    "rank": 5,
+                    "name": "Southboy15",
+                    "challonge_user": "Southboy15",
+                    "labels": [],
+                    "match_ids": [
+                        481651421
+                    ],
+                    "columns": [],
+                    "participant_id": 310688924
+                }
+            ]
+        }
+    ]
+}

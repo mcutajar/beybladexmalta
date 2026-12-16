@@ -65,12 +65,13 @@ rules one out, with the reason:
 | `aczzj5y5` | GamesPlus 29 Nov 2026: left in the group stage; `wqta78ol` is that evening's event. |
 | `fs943zb4` | Gamebreaker 5 Dec 2026: left in the group stage; `p6hf8v1m` is that evening's event. |
 
-**Kids' events** (GamesPlus "Kids" / "Under 12", Swiss, usually the day before
-the Sunday event) are candidates like any other, and are **always imported
-`--unranked`**, even while a season is running: the user decided this on 14
-December 2026. Title them `Gamesplus Kids MM-DD`. Five were outstanding then:
-`5efuwzb6` (11 Jul), `15lv40gl` (12 Sep), `6venzftk` (3 Oct), `pgdf9rfo`
-(7 Nov) and `n6rqsoal` (5 Dec).
+**Kids' events are not imported.** GamesPlus also runs a "Kids" / "Under 12"
+Swiss, usually the day before the Sunday event; on 16 December 2026 the user
+decided the league does not record them, reversing an earlier decision to import
+them unranked. Leave any such bracket out of the candidates, and mention in the
+report how many were passed over. The five seen so far were `5efuwzb6` (11 Jul),
+`15lv40gl` (12 Sep), `6venzftk` (3 Oct), `pgdf9rfo` (7 Nov) and `n6rqsoal`
+(5 Dec).
 
 Report the candidates as a table (date, organiser, slug, format, entrants)
 before going further.
@@ -82,7 +83,7 @@ both is an error by design. Seasons are created by `app:create-season` lines in
 `repeat.sh`, and seasons have no end date in the data, so **whether a season is
 running is the user's call**. Ask unless they have said. As of December 2026
 there is none: Season 1's last scored event was 4 November 2026, and everything
-since is imported `--unranked`. Kids' events are unranked whatever the season.
+since is imported `--unranked`.
 
 An unranked event awards no points and writes no `TournamentResult` rows; its
 matches are still archived and count towards records.
