@@ -5,6 +5,16 @@ Generated from the commit history by [git-cliff](https://git-cliff.org):
 `make release` rewrites it as part of cutting a version, and `make changelog`
 does it on demand. It is not edited by hand.
 
+## [1.10.0](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.10.0) - 2026-12-16
+
+### Fixes
+
+- Read Challonge brackets from a browser capture ([e847035](https://github.com/mcutajar/beybladexmalta/commit/e8470352783dfdb80c65aa0ea6e12b955f9bc84e))
+
+### Documentation
+
+- Describe capturing a bracket in a browser ([97b7727](https://github.com/mcutajar/beybladexmalta/commit/97b7727809ec7ca698b22dbbdaed2028f5cfc99e))
+
 ## [1.9.0](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.9.0) - 2026-12-14
 
 ### Features
