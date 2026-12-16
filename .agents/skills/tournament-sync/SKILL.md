@@ -13,16 +13,18 @@ into a blader.
 
 ## 0. Preconditions: stop if either fails
 
-1. **The fetcher can read Challonge.** From a worktree with its dev stack up
-   (see `dev-stack`):
+1. **Production can read a browser capture.** Since December 2026 (#137) a
+   bracket reaches the app only as a capture: the two JSON documents its page
+   loads, saved from a browser (step 3). That arrived in #143; production must be
+   running a release that includes it:
 
    ```bash
-   make console ARGS="app:challonge-smoke"
+   cd /Users/matthew/Code/beybladexmalta
+   docker compose --env-file .env --env-file .env.local -f compose.yaml exec -T php php bin/console app:fetch-challonge --help | grep -- --group-stage
    ```
 
-   If it fails, stop. Nothing can be imported until the fetcher reads the page
-   again; issue #137 is the record of the December 2026 break. Say so and list
-   what you found in step 1 anyway.
+   No output means an older release. Stop and say so: it needs a release and a
+   deploy (`release-and-deploy`) first. List what you found in step 1 anyway.
 2. **Production's ledger is already in `repeat.sh`.** Production appends to
    `var/log/command_ledger.sh` in the **main checkout** (it is mounted there),
    and `repeat.sh` on `main` is the copy in git. Compare the tail of the one with
@@ -49,8 +51,8 @@ URL spelling: `challonge.com/<slug>`, `challonge.com/vi/<slug>`,
 A bracket is a **candidate** when all of these hold:
 
 - the game is Beyblade X;
-- it is finished (`complete` on the GamesPlus feed; for Gamebreaker the module
-  page or the preview says so);
+- it is finished (`complete` on the GamesPlus feed; for Gamebreaker the bracket
+  page, or `tournament.state` in its `bracket.json`, says so);
 - it was held on or after **20 June 2026**, the first event the league counts;
 - it is not imported, and not in the skip list below.
 
@@ -85,14 +87,41 @@ since is imported `--unranked`. Kids' events are unranked whatever the season.
 An unranked event awards no points and writes no `TournamentResult` rows; its
 matches are still archived and count towards records.
 
-## 3. Resolve every name, asking the user
+## 3. Capture each bracket, then resolve every name, asking the user
 
 Bring the worktree's dev stack in line with production first: `make db-reset`
 replays `repeat.sh`, which step 0 made equal to production.
 
-For each candidate, oldest first, open `/admin/import` on the dev stack (see
-`dev-stack` for the port), paste the bracket URL and read the preview. The
-preview writes nothing and needs no passphrase. It lists:
+**Capture** each candidate in the built-in browser. A server cannot read a
+bracket: Challonge answers anything but a browser with Cloudflare's check, and
+**nothing may get around that**. Open it the ordinary way:
+
+1. navigate to the bracket, `https://<host>/<slug>`, and let it load. `<host>` is
+   `challonge.com`, or the subdomain the bracket lives on;
+2. in the same tab, navigate to
+   `https://<host>/api/iris/tournament/bracket.json?url=<slug>&embed=1`, read it
+   with `get_page_text` (raise `max_chars`: a group stage runs to 50 KB or more)
+   and write it, verbatim, to `var/data/captures/<slug>/bracket.json` in the
+   worktree;
+3. the same for `group_stage.json` into `group_stage.json` beside it. It is
+   `{"groups":[]}` for a bracket with no group stage, and is required anyway;
+4. check the pair before going further, from the worktree:
+
+   ```bash
+   make console ARGS="app:challonge-smoke https://<host>/<slug> --bracket=var/data/captures/<slug>/bracket.json --group-stage=var/data/captures/<slug>/group_stage.json"
+   ```
+
+   A page that says "Just a moment…" was saved instead of the JSON when the
+   bracket was not opened first. Any other failure is Challonge changing shape
+   again: stop, and report what the checklist says.
+
+`var/data/captures/` is not tracked; it is copied to the main checkout in step 4
+and deleted in step 5.
+
+**Resolve names.** For each candidate, oldest first, open `/admin/import` on the
+dev stack (see `dev-stack` for the port), give it the bracket URL and paste the
+two documents into their boxes, and read the preview. The preview writes
+nothing and needs no passphrase. It lists:
 
 - the **finishing order**, read from the bracket's standings;
 - every **display name the league cannot read**, each with either a suggestion
@@ -121,7 +150,9 @@ cd /Users/matthew/Code/beybladexmalta
 PROD="docker compose --env-file .env --env-file .env.local -f compose.yaml exec -T php php bin/console"
 ```
 
-For each bracket, in date order, using the user's answers:
+Copy the worktree's `var/data/captures/` into the main checkout's `var/data/`,
+where the production container can read it. Then, for each bracket, in date
+order, using the user's answers:
 
 1. `$PROD app:create-blader '<Name>'` for each new blader;
 2. `$PROD app:alias add '<Blader>' '<Challonge spelling>'` for each spelling
@@ -131,12 +162,16 @@ For each bracket, in date order, using the user's answers:
    every entrant, by their name **as the league records it**. For a 2v2 it is
    the roster, `team: blader + blader`. Every name in it must already resolve,
    or `app:import-tournament` will invent a blader for it;
-4. `$PROD app:import-tournament '<Title>' '<YYYY-MM-DD>' '/app/var/data/imports/<file>.txt' --unranked --challonge='https://challonge.com/<slug>'`
+4. `$PROD app:fetch-challonge 'https://<host>/<slug>' --bracket='/app/var/data/captures/<slug>/bracket.json' --group-stage='/app/var/data/captures/<slug>/group_stage.json'`
+   turns the capture into `var/data/challonge/<slug>.json`. It writes no
+   ledger line; the snapshot is what the replay points at;
+5. `$PROD app:import-tournament '<Title>' '<YYYY-MM-DD>' '/app/var/data/imports/<file>.txt' --unranked --challonge='https://challonge.com/<slug>' --snapshot='/app/var/data/challonge/<slug>.json'`
    (`--season='<slug>'` instead when scored; add `--team` for a 2v2,
    `--knockout='<Blader>'` only when scored and the bracket had a cut). It
-   fetches the bracket, writes `var/data/challonge/<slug>.json`, archives it and
-   appends the ledger line, all in one transaction;
-5. `$PROD app:archive-challonge '<slug>'` for a 1v1 bracket. Archiving twice
+   archives the bracket and appends the ledger line in one transaction. It no
+   longer fetches anything: without the snapshot from the line above it stops
+   and says so;
+6. `$PROD app:archive-challonge '<slug>'` for a 1v1 bracket. Archiving twice
    writes the same rows, and it keeps the replay line shape of earlier events.
 
 Titles follow the existing pattern: `Gamebreaker MM-DD`, `Gamesplus MM-DD`, with
@@ -157,7 +192,8 @@ Production's writes now exist only in the main checkout's untracked files and
 its ledger. Put them on `main` through a PR from a worktree:
 
 1. copy the new `var/data/imports/*.txt` and `var/data/challonge/*.json` from
-   the main checkout;
+   the main checkout, and delete `var/data/captures/` in both places: the
+   snapshot is the record, and a capture is only how it was made;
 2. append production's new ledger lines to `repeat.sh`, verbatim and in order;
 3. `make check`, then a PR whose commit subject is
    `data(results): record tournament results through <Month D>`. The subject is
