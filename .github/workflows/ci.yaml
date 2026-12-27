@@ -26,6 +26,10 @@ jobs:
     # below tag the image Compose will go looking for.
     env:
       COMPOSE_PROJECT_NAME: beybladexmalta
+      # Nothing here connects through the host, so stay off the ports a runner
+      # may already hold: a taken 443 stops the stack before a test has run.
+      HTTP_PORT: 8080
+      HTTPS_PORT: 8443
 
     # Read by the badge job below, which has no test run of its own.
     outputs:
