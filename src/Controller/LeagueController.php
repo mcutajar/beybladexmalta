@@ -17,6 +17,7 @@ use App\Service\LeagueRecordsPresenter;
 use App\Service\PlayerCareerPresenter;
 use App\Service\SeasonIndexPresenter;
 use App\Service\SeasonPointsPresenter;
+use App\Service\SwissOddsPresenter;
 use App\Service\TournamentArchivePresenter;
 use App\Service\TournamentShelfPresenter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -326,6 +327,20 @@ class LeagueController extends AbstractController
             'seasons' => $seasons,
             'current_season' => $season,
             'profile_season_slug' => $season?->getSlug(),
+        ]);
+    }
+
+    /**
+     * How often each Swiss place goes on to win the cut.
+     *
+     * One scope only, and deliberately: split by season, most places have won
+     * once or not at all.
+     */
+    #[Route('/swiss-to-cut', name: 'swiss_to_cut', methods: ['GET'])]
+    public function swissToCut(TournamentStageRepository $stages, SwissOddsPresenter $odds): Response
+    {
+        return $this->render('league/swiss_to_cut.html.twig', [
+            'odds' => $odds->present($stages->groupsAndCuts()),
         ]);
     }
 

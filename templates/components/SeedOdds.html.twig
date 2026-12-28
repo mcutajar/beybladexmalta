@@ -1,0 +1,96 @@
+{#
+    How often each Swiss place wins the cut, opening into every win from it.
+
+    <twig:SeedOdds :places="odds.places" />
+
+    `bar` is a share of the likeliest place rather than of 100%: the best place
+    wins about a quarter of the time, and on a full scale every bar would be a
+    stub. The count beside it is what keeps that honest. The width is inline
+    because it is data, and Tailwind only compiles class names it can read.
+
+    Rows are native `<details>`, which a table cannot hold, so the columns are a
+    grid the heading shares. The names in a row are plain text because the
+    whole row is the control; the history underneath carries the links.
+#}
+{% props places = [] %}
+
+{% set columns = 'sm:grid-cols-[2rem_minmax(0,1fr)_4.5rem_8rem_6rem_1rem] sm:gap-x-5' %}
+
+<div {{ attributes }}>
+    <div class="hidden border-b border-line pb-3 text-xs font-bold uppercase tracking-wider text-ink-muted sm:grid {{ columns }}" aria-hidden="true">
+        <span>Swiss</span>
+        <span class="pl-3">Wins the cut</span>
+        <span class="text-right">Won</span>
+        <span>Most often</span>
+        <span>Last</span>
+        <span></span>
+    </div>
+
+    {% for odd in places %}
+        <details class="group border-b border-line/40 last:border-0" data-swiss-place="{{ odd.place }}">
+            <summary class="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-4 outline-none marker:content-none hover:bg-surface-raised/30 focus-visible:bg-surface-raised/30 {{ columns }}">
+                <span class="text-center"><span class="sr-only">Swiss place </span><twig:RankMedal :rank="odd.place" /></span>
+
+                <span class="min-w-0 sm:pl-3">
+                    <span class="block font-mono text-lg font-black tabular-nums {{ odd.best ? 'text-flame' : 'text-ink' }}">{{ odd.one_in ? '1 in ' ~ odd.one_in : 'Not yet' }}</span>
+                    <span class="mt-1 block h-3 overflow-hidden rounded-full bg-surface-raised" aria-hidden="true">
+                        <span class="block h-full rounded-full {{ odd.best ? 'bg-flame' : 'bg-brand' }}" style="width: {{ odd.bar }}%"></span>
+                    </span>
+                </span>
+
+                <span class="whitespace-nowrap text-right font-mono text-xs font-bold tabular-nums text-ink-body">{{ odd.won }} of {{ odd.reached }}</span>
+
+                {# A phone has no room for these two as columns, so they sit
+                   under the bar with a label each. #}
+                <span class="order-last col-start-2 col-end-4 mt-2 text-sm sm:order-none sm:col-auto sm:mt-0" data-most-often>
+                    {% if odd.most %}
+                        <span class="text-xs text-ink-muted sm:hidden">Most often:</span>
+                        {% if odd.most.times == 1 and odd.won > 1 %}
+                            <span class="text-xs text-ink-muted">Nobody twice yet</span>
+                        {% else %}
+                            <span class="font-bold text-ink">{{ odd.most.names|join(', ') }}</span>
+                            <span class="whitespace-nowrap font-mono text-xs font-bold text-flame">×{{ odd.most.times }}{{ odd.most.names|length > 1 ? ' each' }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-xs text-ink-muted">Nobody yet</span>
+                    {% endif %}
+                </span>
+
+                <span class="order-last col-start-2 col-end-4 text-sm sm:order-none sm:col-auto">
+                    {% if odd.history %}
+                        <span class="text-xs text-ink-muted sm:hidden">Last:</span>
+                        <span class="font-bold text-ink">{{ odd.history|first.name }}</span>
+                    {% endif %}
+                </span>
+
+                <span class="text-lg leading-none text-ink-muted transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+            </summary>
+
+            {% if odd.history %}
+                <ol class="mb-4 divide-y divide-line/40 rounded-field bg-canvas/40 px-3 sm:ml-16 sm:px-4">
+                    {% for win in odd.history %}
+                        <li class="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+                            {% if win.player %}
+                                <a href="{{ path('player_page', {'slug': win.player.slug}) }}"
+                                   class="py-3 font-bold text-ink transition-colors outline-none hover:text-brand focus:text-brand">{{ win.name }}</a>
+                            {% else %}
+                                <span class="py-3 font-bold text-ink">{{ win.name }}</span>
+                            {% endif %}
+                            <span class="flex items-center gap-x-3 text-xs text-ink-muted">
+                                {% if win.event_id %}
+                                    <a href="{{ path('tournament_page', {'id': win.event_id}) }}"
+                                       class="py-3 transition-colors outline-none hover:text-brand focus:text-brand">{{ win.event }}</a>
+                                {% else %}
+                                    <span class="py-3">{{ win.event }}</span>
+                                {% endif %}
+                                <span class="whitespace-nowrap tabular-nums">{{ win.held_on|date('j M Y') }}</span>
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="mb-4 text-xs text-ink-muted sm:ml-16">Nobody has won the cut from here yet.</p>
+            {% endif %}
+        </details>
+    {% endfor %}
+</div>

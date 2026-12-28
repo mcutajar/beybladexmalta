@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Dto\ChallongeStageKind;
 use App\Entity\Player;
 use App\Entity\Season;
 use App\Entity\Tournament;
@@ -204,5 +205,31 @@ class TournamentStageRepository extends ServiceEntityRepository
         }
 
         return $matches->getQuery()->getResult();
+    }
+
+    /**
+     * Every Swiss stage and every cut in the archive, oldest event first, with
+     * the entrants and the bladers behind them loaded.
+     *
+     * No matches: what a cut was worth from each Swiss place is a question
+     * about finishing positions, and those are on the entrants.
+     *
+     * @return list<TournamentStage>
+     */
+    public function groupsAndCuts(): array
+    {
+        return $this->createQueryBuilder('s')
+            ->addSelect('t', 'p', 'b')
+            ->join('s.tournament', 't')
+            ->leftJoin('s.participants', 'p')
+            ->leftJoin('p.player', 'b')
+            ->where('s.kind IN (:kinds)')
+            ->setParameter('kinds', [ChallongeStageKind::Group->value, ChallongeStageKind::Final->value])
+            ->orderBy('t.heldOn', 'ASC')
+            ->addOrderBy('t.id', 'ASC')
+            ->addOrderBy('s.position', 'ASC')
+            ->addOrderBy('p.stageRank', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

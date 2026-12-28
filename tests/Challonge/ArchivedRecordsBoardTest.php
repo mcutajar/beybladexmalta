@@ -186,6 +186,25 @@ final class ArchivedRecordsBoardTest extends PageTestCase
         self::assertSame('/season/free-season', $scoped->attr('href'));
     }
 
+    /**
+     * The Swiss odds read the same two evenings: one winner each, and every
+     * event's win is on the page.
+     */
+    public function testTheSwissOddsAccountForEveryCut(): void
+    {
+        $this->archiveBothEvenings();
+
+        $page = $this->createBrowser()->request('GET', '/swiss-to-cut');
+        self::assertResponseIsSuccessful();
+
+        $rows = $page->filter('[data-swiss-place]');
+        $wins = array_sum($rows->each(static fn (Crawler $row): int => $row->filter('li')->count()));
+
+        self::assertSame(2, $wins);
+        self::assertStringContainsString('2 events with a Swiss stage and a cut', (string) preg_replace('/\s+/', ' ', $page->filter('main')->text()));
+        self::assertGreaterThan(0, $page->filter('[data-swiss-place] li a[href*="giglio"]')->count());
+    }
+
     private function archiveBothEvenings(): void
     {
         $giglio = PlayerFactory::createOne(['name' => 'Giglio']);

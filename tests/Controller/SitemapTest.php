@@ -44,6 +44,7 @@ final class SitemapTest extends PageTestCase
         self::assertContains('/seasons', $paths);
         self::assertContains('/tournaments', $paths);
         self::assertContains('/records', $paths);
+        self::assertContains('/swiss-to-cut', $paths);
         self::assertContains('/registrations', $paths);
     }
 
