@@ -62,6 +62,12 @@
             {% endfor %}
         </div>
 
+        <div class="flex justify-center">
+            <twig:Button href="{{ path('swiss_to_cut') }}" tone="neutral" class="w-full sm:w-auto">
+                Who wins the cut from where &rarr;
+            </twig:Button>
+        </div>
+
     {% else %}
         <div data-page-section="records-empty">
             <twig:EmptyState icon="🗃️" title="Nothing archived yet">

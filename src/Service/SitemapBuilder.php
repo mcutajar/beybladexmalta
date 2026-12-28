@@ -40,6 +40,7 @@ final readonly class SitemapBuilder
         'seasons_index',
         'tournament_archive',
         'records_board',
+        'swiss_to_cut',
         'league_registrations',
     ];
 

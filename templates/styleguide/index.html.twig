@@ -572,6 +572,27 @@
             </p>
         </twig:Card>
 
+        <twig:Card id="seed-odds">
+            <twig:SectionHeading title="Seed odds" rule />
+            <twig:SeedOdds :places="[
+                {place: 1, won: 2, reached: 54, one_in: 27, bar: 14, best: false, most: {names: ['Belti', 'Derius'], times: 1}, history: [
+                    {name: 'Derius', player: null, held_on: date('2026-12-26'), event: 'Gamebreaker 12-26', event_id: null},
+                    {name: 'Belti', player: null, held_on: date('2026-12-05'), event: 'Gamebreaker 12-05', event_id: null},
+                ]},
+                {place: 3, won: 3, reached: 11, one_in: 4, bar: 100, best: true, most: {names: ['Markinu'], times: 2}, history: [
+                    {name: 'Markinu', player: null, held_on: date('2026-10-24'), event: 'Gamesplus 10-24', event_id: null},
+                    {name: 'Bankai', player: null, held_on: date('2026-08-22'), event: 'Gamebreaker 22-08', event_id: null},
+                    {name: 'Markinu', player: null, held_on: date('2026-07-18'), event: 'Gamebreaker 18th July', event_id: null},
+                ]},
+                {place: 10, won: 0, reached: 11, one_in: null, bar: 0, best: false, most: null, history: []},
+            ]" />
+            <p class="mt-4 text-xs text-ink-muted">
+                Bars are measured against the likeliest place rather than against 100%, so the gaps between
+                places are visible. Each row is a native <code class="font-mono">&lt;details&gt;</code>, so every
+                win is reachable with JavaScript off. Names link from the history, not from the row.
+            </p>
+        </twig:Card>
+
         <twig:Card id="record-tile">
             <twig:SectionHeading title="Record tile" rule />
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

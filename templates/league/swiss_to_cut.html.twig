@@ -1,0 +1,42 @@
+{#
+    Who wins the cut, by where they finished the Swiss — option 2C of its
+    design proposal, with the bars taken from 2A.
+
+    Every figure is counted from the archive, so the page moves on its own with
+    each import.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Swiss to cut: who wins from where | Malta Beyblade Community League{% endblock %}
+
+{% block description %}How often each Swiss place goes on to win the top cut at Malta's Beyblade X tournaments, and the last blader to do it from there.{% endblock %}
+
+{% block body %}
+
+    <twig:BackLink href="{{ path('records_board') }}" class="mb-6">
+        League records
+    </twig:BackLink>
+
+    <twig:PageHeader title="Who wins the cut" highlight="by Swiss place" size="md">
+        The longer the bar, the more often it happens. Open a place to see every win from it.
+    </twig:PageHeader>
+
+    {% if odds.events > 0 %}
+        <twig:Card data-page-section="swiss-odds">
+            <twig:SeedOdds :places="odds.places" />
+        </twig:Card>
+
+        <p class="mx-auto mt-4 max-w-xl text-center text-xs text-ink-muted">
+            {{ odds.events }} {{ odds.events == 1 ? 'event' : 'events' }} with a Swiss stage and a cut,
+            {{ odds.from|date('j M Y') }} to {{ odds.to|date('j M Y') }}.
+            Each place is counted out of the cuts it reached, because some cuts are bigger than others. A full bar is the likeliest place, not every cut.
+        </p>
+    {% else %}
+        <div data-page-section="swiss-odds-empty">
+            <twig:EmptyState icon="🗃️" title="Nothing archived yet">
+                No event with a Swiss stage and a cut has been archived, so there is nothing to count.
+            </twig:EmptyState>
+        </div>
+    {% endif %}
+
+{% endblock %}

@@ -134,6 +134,11 @@ final class PageRendersTest extends PageTestCase
         $this->assertPageRenders('/records?season=paid-season');
     }
 
+    public function testTheSwissOddsRenderWithNothingArchived(): void
+    {
+        $this->assertPageRenders('/swiss-to-cut');
+    }
+
     #[WithStory(SeasonStory::class)]
     public function testTheSeasonsIndexRenders(): void
     {
