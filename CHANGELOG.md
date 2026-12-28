@@ -5,6 +5,30 @@ Generated from the commit history by [git-cliff](https://git-cliff.org):
 `make release` rewrites it as part of cutting a version, and `make changelog`
 does it on demand. It is not edited by hand.
 
+## [1.11.0](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.11.0) - 2026-12-28
+
+### Features
+
+- Show who wins the cut from each Swiss place ([3bea3de](https://github.com/mcutajar/beybladexmalta/commit/3bea3de10fb32013f6bd29cbca7ba9380b187be4))
+
+### Documentation
+
+- Add a tournament-sync skill for importing missed brackets ([33be35f](https://github.com/mcutajar/beybladexmalta/commit/33be35fbcdda6f6201e7160857192a38bf6fe744))
+- Skip the abandoned 5 December Gamebreaker bracket ([2b8a738](https://github.com/mcutajar/beybladexmalta/commit/2b8a7382e9683fc5e89912aa8428315f3a5bb490))
+- Import kids' events as unranked ([042f994](https://github.com/mcutajar/beybladexmalta/commit/042f994ace1688bfbde7132fd5d4dd5052e6c762))
+- Capture brackets in a browser when syncing tournaments ([ca97c95](https://github.com/mcutajar/beybladexmalta/commit/ca97c95e2281aa10a146ed0834a6f8cddd81b06a))
+
+### Maintenance
+
+- Keep the dev stack off the runner's ports 80 and 443 ([ed139d9](https://github.com/mcutajar/beybladexmalta/commit/ed139d94589d210826b92b1a65b8d5ec6c353543))
+
+### Other
+
+- Record tournament results through December 13 ([c4079bb](https://github.com/mcutajar/beybladexmalta/commit/c4079bb23dcfc605a49707a7a56c7994e0a4852b))
+- Record tournament results through December 20 ([afa4c33](https://github.com/mcutajar/beybladexmalta/commit/afa4c33d35c0b5488619230b0bb2121efac739e7))
+- Record tournament results through December 26 ([69de01d](https://github.com/mcutajar/beybladexmalta/commit/69de01d6bca708085423404de8285ada0e447c38))
+- Record tournament results through December 27 ([ee22f00](https://github.com/mcutajar/beybladexmalta/commit/ee22f0022d7f49462aa5bcc0402bff4e7efe3093))
+
 ## [1.10.0](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.10.0) - 2026-12-16
 
 ### Fixes
