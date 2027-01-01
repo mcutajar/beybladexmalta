@@ -586,7 +586,9 @@ The app uses Doctrine ORM entities together with custom raw SQL in repository cl
 - Built as a FrankenPHP image in `Dockerfile`.
 - Uses Caddy for HTTP serving.
 - Web assets are managed with Tailwind via `symfonycasts/tailwind-bundle`.
-- `compose.yaml` defines `php`, `database`, and `tunnel` services.
+- `compose.yaml` defines the `php` and `database` services. The Cloudflare tunnel
+  is a separate project that reaches `php` as `beybladexmalta-site` on the shared
+  `deriusx_edge` network.
 - PostgreSQL is the database backend.
 - Log/ledger output is written into the mounted `var/log/` directory.
 

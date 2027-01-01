@@ -65,7 +65,7 @@ make help      # every other target
 - PostgreSQL 16 through Doctrine ORM, with the leaderboard written as raw SQL
 - Twig and Tailwind CSS, with a small component library in
   [`templates/components/`](templates/components/) and no JavaScript framework
-- Docker Compose services: `php`, `database`, and an optional Cloudflare `tunnel`
+- Docker Compose services: `php` and `database`
 
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has the domain model, the services
 and the known weak spots.

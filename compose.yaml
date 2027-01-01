@@ -55,6 +55,10 @@ services:
       # ImportFileWriter writes var/data/imports.
       - ./var/log:/app/var/log
       - ./var/data:/app/var/data
+    networks:
+      default:
+      edge:
+        aliases: [beybladexmalta-site]
 
   database:
     image: postgres:16-alpine
@@ -68,12 +72,10 @@ services:
     ports:
       - "5432:5432"
 
-  tunnel:
-    profiles:
-      - production
-    image: cloudflare/cloudflared:latest
-    container_name: cloudflare_tunnel_sidecar
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-ChangeMe!}
-    depends_on:
-      - php
+# The Cloudflare tunnel is its own project, in ../tunnel. It reaches this site on
+# the shared network, where Cloudflare points beybladexmalta.com at
+# http://beybladexmalta-site:80. Not "php": other sites answer to that name too.
+networks:
+  edge:
+    name: deriusx_edge
+    external: true
