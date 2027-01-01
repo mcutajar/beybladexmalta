@@ -52,6 +52,14 @@ final class PageRendersTest extends PageTestCase
         yield 'proposal v0' => ['/v0'];
     }
 
+    public function testTheFooterLinksToTheMakersOtherSites(): void
+    {
+        $this->assertPageRenders('/');
+
+        self::assertSelectorExists('footer a[href="https://deriusx.com"]');
+        self::assertSelectorExists('footer a[href="https://dungeon.deriusx.com"]');
+    }
+
     public function testTheRegistrationsPageRendersWithNothingToShow(): void
     {
         $this->assertPageRenders('/registrations');
