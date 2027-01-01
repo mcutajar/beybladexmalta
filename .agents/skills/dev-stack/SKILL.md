@@ -40,7 +40,7 @@ container). This is what goes wrong and why.
   later files winning, which is why the Makefile passes both. Driving Compose by
   hand needs the same pair.
 - **A production stack may be running on the same host**, started from the main
-  checkout via `compose.yaml` (plus the `production`-profile Cloudflare tunnel). A
+  checkout via `compose.yaml`; the Cloudflare tunnel is its own project. A
   *worktree* stack cannot collide with it, because Compose keys a project on the
   directory name and a worktree has its own. **The main checkout does not get that
   protection**: there, the dev stack and production are the same project, so
@@ -50,6 +50,8 @@ container). This is what goes wrong and why.
   `make up`, `down` and `build` now refuse when a production container is present
   (see `not-production` in the Makefile), but check `docker ps` before anything
   destructive and keep every command scoped the way the Makefile does.
+- **Stop a worktree's stack when its work is done**, with `make down` in that
+  worktree.
 - `vendor/` is written into the bind mount, so it lands on the host and the IDE can
   still index it. Keep it that way.
 - On the **first** `make up` of a fresh checkout the entrypoint is running its own

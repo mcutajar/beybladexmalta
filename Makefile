@@ -486,6 +486,7 @@ deploy: ## Deploy a released version, e.g. make deploy VERSION=1.0.0
 	fi; \
 	$(MAKE) --no-print-directory deploy-preflight; \
 	echo "Deploying $(APP_IMAGE):$$version"; \
+	docker network inspect deriusx_edge >/dev/null 2>&1 || docker network create deriusx_edge >/dev/null; \
 	APP_VERSION="$$version" $(DC_PROD) pull $(SERVICE); \
 	APP_VERSION="$$version" $(DC_PROD) up -d --force-recreate $(SERVICE); \
 	$(MAKE) --no-print-directory wait-healthy COMPOSE_FILE=$(PROD_COMPOSE_FILE); \
