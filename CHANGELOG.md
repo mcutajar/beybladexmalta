@@ -5,6 +5,12 @@ Generated from the commit history by [git-cliff](https://git-cliff.org):
 `make release` rewrites it as part of cutting a version, and `make changelog`
 does it on demand. It is not edited by hand.
 
+## [1.12.0](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.12.0) - 2027-01-01
+
+### Features
+
+- Link the footer to deriusx.com and the Dungeon companion ([08ea2d8](https://github.com/mcutajar/beybladexmalta/commit/08ea2d88803a757e9023468abcfbf9fef8df8d25))
+
 ## [1.11.0](https://github.com/mcutajar/beybladexmalta/releases/tag/v1.11.0) - 2026-12-28
 
 ### Features
